@@ -46,19 +46,28 @@ abstract final class Routes {
   /// "Books in Timeline": which Books the Timeline shows.
   static const timelineBooks = '$timeline/books';
   static const settings = '/settings';
+
+  /// Security: App lock and Lock again.
+  static const security = '$settings/security';
+
+  /// "Lock again": how long until App lock asks again.
+  static const lockAgain = '$security/lock-again';
   static const theme = '$settings/theme';
   static const language = '$settings/language';
 
-  /// "Lock again": how long until App lock asks again.
-  static const lockAgain = '$settings/lock-again';
-  static const about = '$settings/about';
+  /// Notifications: a section for each kind of notification.
+  static const notifications = '$settings/notifications';
+
+  /// Data: Export, Import, and the Trash.
+  static const data = '$settings/data';
 
   /// "Export data": every Book into one unencrypted Archive.
-  static const export = '$settings/export';
-  static const import = '$settings/import';
-  static const licenses = '$about/licenses';
-  static const trash = '$settings/trash';
+  static const export = '$data/export';
+  static const import = '$data/import';
+  static const trash = '$data/trash';
   static const trashItems = '$trash/items';
+  static const about = '$settings/about';
+  static const licenses = '$about/licenses';
   static const gallery = '/debug/gallery';
 
   /// "Locked Books": the Locked Books area. A Locked Book's own screens are
@@ -337,36 +346,52 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: Routes.settings,
                 builder: (_, _) => const SettingsScreen(),
                 routes: [
+                  _over(
+                    path: 'security',
+                    builder: (_, _) => const SecuritySettingsScreen(),
+                    routes: [
+                      _over(
+                        path: 'lock-again',
+                        builder: (_, _) => const LockAgainScreen(),
+                      ),
+                    ],
+                  ),
                   _over(path: 'theme', builder: (_, _) => const ThemeScreen()),
                   _over(
                     path: 'language',
                     builder: (_, _) => const LanguageScreen(),
                   ),
                   _over(
-                    path: 'lock-again',
-                    builder: (_, _) => const LockAgainScreen(),
+                    path: 'notifications',
+                    builder: (_, _) => const NotificationSettingsScreen(),
                   ),
                   _over(
-                    path: 'export',
-                    builder: (_, _) => const ExportScreen(),
-                  ),
-                  _over(
-                    path: 'import',
-                    builder: (_, _) => const ImportScreen(),
-                  ),
-                  _over(
-                    path: 'trash',
-                    builder: (_, _) => const TrashScreen(),
+                    path: 'data',
+                    builder: (_, _) => const DataSettingsScreen(),
                     routes: [
                       _over(
-                        path: 'items',
-                        builder: (_, _) => const TrashListScreen(),
+                        path: 'export',
+                        builder: (_, _) => const ExportScreen(),
+                      ),
+                      _over(
+                        path: 'import',
+                        builder: (_, _) => const ImportScreen(),
+                      ),
+                      _over(
+                        path: 'trash',
+                        builder: (_, _) => const TrashScreen(),
                         routes: [
                           _over(
-                            path: ':itemId',
-                            builder: (_, s) => TrashItemScreen(
-                              id: s.pathParameters['itemId']!,
-                            ),
+                            path: 'items',
+                            builder: (_, _) => const TrashListScreen(),
+                            routes: [
+                              _over(
+                                path: ':itemId',
+                                builder: (_, s) => TrashItemScreen(
+                                  id: s.pathParameters['itemId']!,
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),

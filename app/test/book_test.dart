@@ -624,22 +624,25 @@ void main() {
       expect(rows.last.subtitle, isNull);
     });
 
-    testWidgets('the icon and the switch line up with the title', (
+    testWidgets('the icon and the switch sit between the title and the hint', (
       tester,
     ) async {
       await openInfo(tester);
 
       final row = find.widgetWithText(ListTile, 'Show in Timeline');
-      final title = tester.getCenter(find.text('Show in Timeline')).dy;
-      final hint = tester.getCenter(
-        find.text('This Book\'s Entries show in the Timeline'),
-      );
+      // The title with the hint under it.
+      final text = find
+          .ancestor(
+            of: find.text('Show in Timeline'),
+            matching: find.byType(Column),
+          )
+          .first;
+      final middle = tester.getCenter(text).dy;
       final icon = find.descendant(of: row, matching: find.byType(KIcon));
       final toggle = find.descendant(of: row, matching: find.byType(Switch));
 
-      expect(tester.getCenter(icon).dy, closeTo(title, 0.5));
-      expect(tester.getCenter(toggle).dy, closeTo(title, 0.5));
-      expect(hint.dy, greaterThan(title));
+      expect(tester.getCenter(icon).dy, closeTo(middle, 0.5));
+      expect(tester.getCenter(toggle).dy, closeTo(middle, 0.5));
     });
 
     testWidgets('is in Indonesian on an Indonesian device', (tester) async {

@@ -130,7 +130,7 @@ void main() {
     await tester.pumpAndSettle();
     ProviderScope.containerOf(tester.element(find.byType(KronoerApp)))
         .read(routerProvider)
-        .go(Routes.settings);
+        .go(Routes.data);
     await tester.pumpAndSettle();
   }
 
@@ -231,7 +231,7 @@ void main() {
         ..finish();
       await tester.pumpAndSettle();
 
-      expect(find.byType(SettingsScreen), findsOneWidget);
+      expect(find.byType(DataSettingsScreen), findsOneWidget);
       expect(
         find.text('Archive saved: kronoer-2026-11-24.zip'),
         findsOneWidget,
@@ -275,7 +275,7 @@ void main() {
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(SettingsScreen), findsOneWidget);
+      expect(find.byType(DataSettingsScreen), findsOneWidget);
       expect(platform.deleted, ['content://downloads/kronoer']);
       expect(platform.finished, isEmpty);
       expect(platform.screenOn, [true, false]);

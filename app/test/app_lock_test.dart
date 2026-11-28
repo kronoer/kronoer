@@ -66,6 +66,12 @@ void main() {
   Future<void> openSettings(WidgetTester tester) =>
       tapAndSettle(tester, _kIcon(KIcons.settings));
 
+  /// Opens Settings, then Security, where App lock is.
+  Future<void> openSecurity(WidgetTester tester) async {
+    await openSettings(tester);
+    await tapAndSettle(tester, find.text('Security'));
+  }
+
   /// Kronoer goes to the background, as on Home.
   Future<void> leave(WidgetTester tester) async {
     for (final state in [
@@ -113,7 +119,7 @@ void main() {
       tester,
     ) async {
       await launch(tester);
-      await openSettings(tester);
+      await openSecurity(tester);
       expect(appLockSwitch(tester).value, isFalse);
       expect(row(tester, 'Lock again').enabled, isFalse);
 
@@ -131,7 +137,7 @@ void main() {
     testWidgets('a closed prompt leaves App lock off', (tester) async {
       platform.answer = Unlock.cancelled;
       await launch(tester);
-      await openSettings(tester);
+      await openSecurity(tester);
 
       await tapAndSettle(tester, find.text('App lock'));
 
@@ -142,7 +148,7 @@ void main() {
     testWidgets('turning it off asks too', (tester) async {
       await launch(tester, appLock: const AppLockSettings(on: true));
       expect(lockScreen, findsNothing, reason: 'unlocked on launch');
-      await openSettings(tester);
+      await openSecurity(tester);
       platform.prompts.clear();
 
       platform.answer = Unlock.cancelled;
@@ -159,7 +165,7 @@ void main() {
     testWidgets('without a screen lock, says where to set one', (tester) async {
       platform.screenLock = false;
       await launch(tester);
-      await openSettings(tester);
+      await openSecurity(tester);
 
       expect(appLockSwitch(tester).onChanged, isNull);
       expect(row(tester, 'App lock').enabled, isFalse);
@@ -184,7 +190,7 @@ void main() {
     ) async {
       platform.blocks = true;
       await launch(tester);
-      await openSettings(tester);
+      await openSecurity(tester);
 
       expect(
         find.text(
@@ -199,7 +205,7 @@ void main() {
       'Lock again offers Immediately, 1 and 5 minutes, without asking',
       (tester) async {
         await launch(tester, appLock: const AppLockSettings(on: true));
-        await openSettings(tester);
+        await openSecurity(tester);
         platform.prompts.clear();
 
         await tapAndSettle(tester, find.text('Lock again'));
@@ -376,7 +382,7 @@ void main() {
       await tapAndSettle(tester, find.text('Settings').last);
 
       expect(find.byType(AlertDialog), findsNothing);
-      expect(find.byType(SettingsScreen), findsOneWidget);
+      expect(find.byType(SecuritySettingsScreen), findsOneWidget);
       expect(appLockSwitch(tester).value, isFalse);
 
       await leave(tester);
@@ -439,7 +445,7 @@ void main() {
       expect(lockScreen, findsNothing);
       expect(card, findsNothing);
 
-      await openSettings(tester);
+      await openSecurity(tester);
       expect(appLockSwitch(tester).value, isTrue);
     });
 
@@ -497,11 +503,12 @@ void main() {
       await launch(tester);
       expect(card, findsOneWidget);
 
-      await openSettings(tester);
+      await openSecurity(tester);
       await tapAndSettle(tester, find.text('App lock'));
       await tapAndSettle(tester, find.text('App lock'));
       expect(lock(tester).on, isFalse);
 
+      await tapAndSettle(tester, find.byType(BackButton));
       await tapAndSettle(tester, _kIcon(KIcons.book));
       expect(find.byType(BookListScreen), findsOneWidget);
       expect(card, findsNothing);

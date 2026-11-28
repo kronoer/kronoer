@@ -7,24 +7,28 @@ import 'dart:io';
 const commit = '460c70bdc3948c1d1496842640767e44c3e8eaae';
 
 const names = [
+  'alarm-clock',
   'arrow-left',
   'arrow-u-turn-left',
-  'bell',
   'bin-2',
   'book',
   'book-lock',
   'calendar',
   'camera',
+  'chart-pie',
   'check',
   'chevron-right',
   'clock',
   'copy',
   'download',
   'fingerprint-pattern',
+  'globe',
   'image',
   'image-off',
+  'inbox-arrow-down',
+  'inbox-arrow-up',
   'info',
-  'language',
+  'key-round',
   'lock',
   'more-vertical',
   'pen',
@@ -38,6 +42,7 @@ const names = [
   'swatch-book',
   'triangle-alert',
   'upload',
+  'volume',
   'x',
 ];
 

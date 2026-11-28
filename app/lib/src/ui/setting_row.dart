@@ -6,9 +6,9 @@ import 'package:material_ui/material_ui.dart';
 /// A row styled like the Settings tab's: a Keyline icon, a title, maybe a
 /// hint under it, and maybe a control at the end, such as a switch.
 ///
-/// The icon and the control line up with the title, not with the title and
-/// the hint together. Without [onTap] the row is disabled; without [icon]
-/// its space stays, so titles line up. A [destructive] row is in the error
+/// The icon and the control sit in the middle of the row, between the title
+/// and the hint. Without [onTap] the row is disabled; without [icon] its
+/// space stays, so titles line up. A [destructive] row is in the error
 /// color.
 class SettingRow extends StatelessWidget {
   const SettingRow({
@@ -53,14 +53,10 @@ class SettingRow extends StatelessWidget {
         textColor: destructive ? scheme.error : null,
         titleTextStyle: titleStyle,
         title: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            TitleLine(
-              style: titleStyle,
-              child: SizedBox.square(
-                dimension: 24,
-                child: icon == null ? null : KIcon(icon),
-              ),
+            SizedBox.square(
+              dimension: 24,
+              child: icon == null ? null : KIcon(icon),
             ),
             const SizedBox(width: Space.l),
             Expanded(
@@ -80,10 +76,7 @@ class SettingRow extends StatelessWidget {
                 ],
               ),
             ),
-            if (trailing != null) ...[
-              const SizedBox(width: Space.l),
-              TitleLine(style: titleStyle, child: trailing),
-            ],
+            if (trailing != null) ...[const SizedBox(width: Space.l), trailing],
           ],
         ),
       ),

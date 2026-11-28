@@ -8,7 +8,9 @@ import 'package:kronoer/src/settings/settings.dart';
 import 'package:kronoer/src/theme/tokens.dart';
 import 'package:kronoer/src/ui/centered_text.dart';
 import 'package:kronoer/src/ui/icons.dart';
+import 'package:kronoer/src/ui/setting_row.dart';
 import 'package:kronoer/src/ui/wordmark.dart';
+import 'package:kronoer/src/update/update_check.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vector_graphics/vector_graphics.dart';
 
@@ -39,65 +41,106 @@ class AboutScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final isPreview = ref.watch(isPreviewProvider);
+
+    return Scaffold(
+      appBar: AppBar(titleSpacing: 0, title: Text(l10n.aboutKronoer)),
+      body: ListView(
+        padding: const EdgeInsets.only(top: Space.l, bottom: Space.xl),
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 32),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: _about(context, ref),
+            ),
+          ),
+          if (isPreview) ...[
+            const SizedBox(height: Space.l),
+            const _UpdateCheckRow(),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// The icon, the version, the privacy note, and the licenses.
+  List<Widget> _about(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
     final info = ref.watch(packageInfoProvider).value;
     final isPreview = ref.watch(isPreviewProvider);
     final paragraph = theme.textTheme.bodyMedium?.copyWith(color: muted);
 
-    return Scaffold(
-      appBar: AppBar(titleSpacing: 0, title: Text(l10n.aboutKronoer)),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(32, Space.l, 32, Space.xl),
-        children: [
-          const Center(child: AppIcon()),
-          const SizedBox(height: Space.s),
-          const Center(child: Wordmark(height: 36)),
-          const SizedBox(height: Space.s),
-          Text(
-            switch (info) {
-              null => '',
-              // A Preview's build number is per ABI, so only its version.
-              _ when isPreview => '$previewName ${info.version}',
-              _ => l10n.version(info.version, info.buildNumber),
-            },
-            style: theme.textTheme.bodySmall?.copyWith(color: muted),
-            textAlign: TextAlign.center,
-          ),
-          Text(
-            'core ${coreVersion()}',
-            style: theme.textTheme.bodySmall?.copyWith(color: muted),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: Space.xl),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(Space.l),
-              child: Row(
-                spacing: Space.m,
-                children: [
-                  KIcon(KIcons.lock, color: theme.colorScheme.primary),
-                  Expanded(
-                    child: Text(
-                      l10n.privacyNote,
-                      style: theme.textTheme.titleSmall,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: Space.l),
-          CenteredText(l10n.openSourceText, style: paragraph),
-          const SizedBox(height: Space.s),
-          Center(
-            child: TextButton(
-              onPressed: () => context.go(Routes.licenses),
-              child: Text(l10n.licenses),
-            ),
-          ),
-        ],
+    return [
+      const Center(child: AppIcon()),
+      const SizedBox(height: Space.s),
+      const Center(child: Wordmark(height: 36)),
+      const SizedBox(height: Space.s),
+      Text(
+        switch (info) {
+          null => '',
+          // A Preview's build number is per ABI, so only its version.
+          _ when isPreview => '$previewName ${info.version}',
+          _ => l10n.version(info.version, info.buildNumber),
+        },
+        style: theme.textTheme.bodySmall?.copyWith(color: muted),
+        textAlign: TextAlign.center,
       ),
+      Text(
+        'core ${coreVersion()}',
+        style: theme.textTheme.bodySmall?.copyWith(color: muted),
+        textAlign: TextAlign.center,
+      ),
+      const SizedBox(height: Space.xl),
+      Card(
+        child: Padding(
+          padding: const EdgeInsets.all(Space.l),
+          child: Row(
+            spacing: Space.m,
+            children: [
+              KIcon(KIcons.lock, color: theme.colorScheme.primary),
+              Expanded(
+                child: Text(
+                  l10n.privacyNote,
+                  style: theme.textTheme.titleSmall,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      const SizedBox(height: Space.l),
+      CenteredText(l10n.openSourceText, style: paragraph),
+      const SizedBox(height: Space.s),
+      Center(
+        child: TextButton(
+          onPressed: () => context.go(Routes.licenses),
+          child: Text(l10n.licenses),
+        ),
+      ),
+    ];
+  }
+}
+
+/// "Check for a new version", in Kronoer Preview only: whether it asks GitHub
+/// once a day for a newer Preview.
+class _UpdateCheckRow extends ConsumerWidget {
+  const _UpdateCheckRow();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final on = ref.watch(updateCheckProvider).on;
+    final notifier = ref.read(updateCheckProvider.notifier);
+
+    return SettingRow(
+      icon: KIcons.refreshArrowDown,
+      title: l10n.updateCheck,
+      subtitle: l10n.updateCheckHint,
+      trailing: Switch(value: on, onChanged: notifier.setOn),
+      onTap: () => notifier.setOn(!on),
     );
   }
 }

@@ -355,6 +355,9 @@ void main() {
 
         await tester.tap(find.text('Settings'));
         await tester.pumpAndSettle();
+        // On About Kronoer, under the licenses.
+        await tester.tap(find.text('About'));
+        await tester.pumpAndSettle();
         await tester.scrollUntilVisible(
           find.text('Check for a new version'),
           100,
@@ -367,6 +370,8 @@ void main() {
         await tester.pumpAndSettle();
         expect(container.read(updateCheckProvider).on, isFalse);
 
+        await tester.tap(find.byType(BackButton));
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Books'));
         await tester.pumpAndSettle();
         expect(find.text(title), findsNothing);
@@ -383,10 +388,9 @@ void main() {
 
       await tester.tap(find.text('Settings'));
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(find.text('About Kronoer'), 100);
-      // Built is not enough: bring it out from under the navigation bar.
-      await tester.ensureVisible(find.text('About Kronoer'));
+      await tester.tap(find.text('About'));
       await tester.pumpAndSettle();
+      expect(find.text('About Kronoer'), findsOneWidget);
       expect(find.text('Check for a new version'), findsNothing);
     });
   });

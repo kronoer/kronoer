@@ -79,7 +79,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
       builder: (context) => const _TurnedOffDialog(),
     );
     if (openSettings == true && mounted) {
-      ref.read(routerProvider).go(Routes.settings);
+      ref.read(routerProvider).go(Routes.security);
     }
   }
 }

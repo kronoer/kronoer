@@ -317,11 +317,8 @@ void main() {
       await tester.pumpAndSettle();
       await tapAndSettle(tester, _kIcon(KIcons.settings));
       expect(find.byType(SettingsScreen), findsOneWidget);
-      await tester.scrollUntilVisible(
-        find.text('Skip if I already wrote'),
-        100,
-        scrollable: find.byType(Scrollable).last,
-      );
+      await tapAndSettle(tester, find.text('Notifications'));
+      expect(find.byType(NotificationSettingsScreen), findsOneWidget);
     }
 
     ListTile row(WidgetTester tester, String title) => tester.widget<ListTile>(
@@ -340,11 +337,9 @@ void main() {
     ) async {
       await openSettings(tester);
 
-      expect(find.text('Reminders'), findsOneWidget);
-      expect(
-        find.text('A daily notification to start writing'),
-        findsOneWidget,
-      );
+      // The section, then its switch.
+      expect(find.text('Writing reminder'), findsOneWidget);
+      expect(find.text('Every day, to start writing'), findsOneWidget);
       expect(
         find.text('8:00 PM · may arrive a few minutes late'),
         findsOneWidget,
@@ -353,7 +348,7 @@ void main() {
         find.text('Not shown on days you already wrote an Entry'),
         findsOneWidget,
       );
-      expect(switchOf(tester, 'Writing reminder').value, isFalse);
+      expect(switchOf(tester, 'Show').value, isFalse);
       expect(row(tester, 'Time').enabled, isFalse);
       expect(row(tester, 'Skip if I already wrote').enabled, isFalse);
       expect(switchOf(tester, 'Skip if I already wrote').value, isFalse);
@@ -362,10 +357,10 @@ void main() {
     testWidgets('turning it on enables the time and skipping', (tester) async {
       await openSettings(tester);
 
-      await tapAndSettle(tester, find.text('Writing reminder'));
+      await tapAndSettle(tester, find.text('Show'));
 
       expect(platform.asked, 1);
-      expect(switchOf(tester, 'Writing reminder').value, isTrue);
+      expect(switchOf(tester, 'Show').value, isTrue);
       expect(row(tester, 'Time').enabled, isTrue);
       expect(row(tester, 'Skip if I already wrote').enabled, isTrue);
       expect(platform.scheduled, isNotNull);
@@ -385,12 +380,12 @@ void main() {
       await tapAndSettle(
         tester,
         find.descendant(
-          of: find.widgetWithText(ListTile, 'Writing reminder'),
+          of: find.widgetWithText(ListTile, 'Show'),
           matching: find.byType(Switch),
         ),
       );
 
-      expect(switchOf(tester, 'Writing reminder').value, isFalse);
+      expect(switchOf(tester, 'Show').value, isFalse);
       expect(
         find.text('Allow Kronoer notifications in the device settings'),
         findsOneWidget,

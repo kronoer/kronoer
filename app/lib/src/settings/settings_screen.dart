@@ -8,7 +8,6 @@ import 'package:kronoer/src/export/export.dart';
 import 'package:kronoer/src/home/home_shell.dart';
 import 'package:kronoer/src/lock/app_lock.dart';
 import 'package:kronoer/src/lock/app_lock_platform.dart';
-import 'package:kronoer/src/preview.dart';
 import 'package:kronoer/src/reminder/reminder_platform.dart';
 import 'package:kronoer/src/reminder/writing_reminder.dart';
 import 'package:kronoer/src/router.dart';
@@ -20,7 +19,6 @@ import 'package:kronoer/src/trash/trash_providers.dart';
 import 'package:kronoer/src/ui/device_settings_box.dart';
 import 'package:kronoer/src/ui/icons.dart';
 import 'package:kronoer/src/ui/setting_row.dart';
-import 'package:kronoer/src/update/update_check.dart';
 import 'package:material_ui/material_ui.dart';
 
 String themeLabel(AppLocalizations l10n, ThemeMode mode) => switch (mode) {
@@ -48,18 +46,28 @@ String? _translatedLanguageName(AppLocalizations l10n, LanguageChoice choice) {
   return translated == languageLabel(l10n, choice) ? null : translated;
 }
 
-/// Security, appearance, reminders, data, and about. Export, Import, and the
-/// Trash are under data.
+/// The device's language, the one "Follow device" follows.
+LanguageChoice deviceLanguageChoice() => deviceLanguage().languageCode == 'id'
+    ? LanguageChoice.indonesian
+    : LanguageChoice.english;
+
+/// The language choice as the Settings tab shows it: "Follow device" with
+/// the language it follows, or the language picked.
+String languageSummary(AppLocalizations l10n, LanguageChoice choice) =>
+    choice == LanguageChoice.device
+    ? '${l10n.languageDevice} · '
+          '${languageLabel(l10n, deviceLanguageChoice())}'
+    : languageLabel(l10n, choice);
+
+/// The Settings tab: one row for each category, each opening its own page.
+/// A category with one choice, like Theme, shows that choice under its name;
+/// one with several settings names what is inside.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final themeMode = ref.watch(themeModeProvider);
-    final language = ref.watch(languageProvider);
-    final trashCount = ref.watch(trashProvider).value?.length;
-    final trashDays = ref.watch(trashDaysProvider).value ?? defaultTrashDays;
 
     return Scaffold(
       // A tab: no back button, so the title starts where the Book list's
@@ -68,52 +76,127 @@ class SettingsScreen extends ConsumerWidget {
       body: ScrollToTopOnReselect(
         child: ListView(
           primary: true,
-          padding: const EdgeInsets.only(bottom: Space.xl),
+          padding: const EdgeInsets.only(top: Space.s, bottom: Space.xl),
           children: [
-            _SectionHeader(l10n.settingsSecurity, first: true),
-            const _AppLockRows(),
-            _SectionHeader(l10n.settingsAppearance),
+            SettingRow(
+              icon: KIcons.keyRound,
+              title: l10n.settingsSecurity,
+              subtitle: l10n.settingsSecurityHint,
+              onTap: () => context.go(Routes.security),
+            ),
             SettingRow(
               icon: KIcons.swatchBook,
               title: l10n.theme,
-              subtitle: themeLabel(l10n, themeMode),
+              subtitle: themeLabel(l10n, ref.watch(themeModeProvider)),
               onTap: () => context.go(Routes.theme),
             ),
             SettingRow(
-              icon: KIcons.language,
+              icon: KIcons.globe,
               title: l10n.language,
-              subtitle: languageLabel(l10n, language),
+              subtitle: languageSummary(l10n, ref.watch(languageProvider)),
               onTap: () => context.go(Routes.language),
             ),
-            _SectionHeader(l10n.settingsReminders),
-            const _WritingReminderRows(),
-            _SectionHeader(l10n.settingsData),
-            const _ExportRow(),
             SettingRow(
-              icon: KIcons.download,
-              title: l10n.import,
-              subtitle: l10n.importHint,
-              onTap: () => context.go(Routes.import),
+              icon: KIcons.volume,
+              title: l10n.settingsNotifications,
+              subtitle: l10n.settingsNotificationsHint,
+              onTap: () => context.go(Routes.notifications),
             ),
             SettingRow(
-              icon: KIcons.bin,
-              title: l10n.trash,
-              subtitle: trashCount == null
-                  ? null
-                  : l10n.trashSummary(trashCount, trashDays),
-              onTap: () => context.go(Routes.trash),
+              icon: KIcons.chartPie,
+              title: l10n.settingsData,
+              subtitle: l10n.settingsDataHint,
+              onTap: () => context.go(Routes.data),
             ),
-            _SectionHeader(l10n.settingsAbout),
             SettingRow(
               icon: KIcons.info,
-              title: l10n.aboutKronoer,
+              title: l10n.settingsAbout,
               subtitle: l10n.aboutHint,
               onTap: () => context.go(Routes.about),
             ),
-            if (ref.watch(isPreviewProvider)) const _UpdateCheckRow(),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// A Settings category's page: its rows under its name, back to Settings.
+class _CategoryPage extends StatelessWidget {
+  const _CategoryPage({required this.title, required this.children});
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(titleSpacing: 0, title: Text(title)),
+    body: ListView(
+      padding: const EdgeInsets.only(top: Space.s, bottom: Space.xl),
+      children: children,
+    ),
+  );
+}
+
+/// Security: App lock and Lock again.
+class SecuritySettingsScreen extends StatelessWidget {
+  const SecuritySettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => _CategoryPage(
+    title: AppLocalizations.of(context).settingsSecurity,
+    children: const [_AppLockRows()],
+  );
+}
+
+/// Notifications: a section for each kind of notification. Today there is
+/// one, the Writing reminder.
+class NotificationSettingsScreen extends StatelessWidget {
+  const NotificationSettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    return _CategoryPage(
+      title: l10n.settingsNotifications,
+      children: [
+        _SectionHeader(l10n.writingReminder),
+        const _WritingReminderRows(),
+      ],
+    );
+  }
+}
+
+/// Data: Export, Import, and the Trash, each a page under this one.
+class DataSettingsScreen extends ConsumerWidget {
+  const DataSettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final trashCount = ref.watch(trashProvider).value?.length;
+    final trashDays = ref.watch(trashDaysProvider).value ?? defaultTrashDays;
+
+    return _CategoryPage(
+      title: l10n.settingsData,
+      children: [
+        const _ExportRow(),
+        SettingRow(
+          icon: KIcons.inboxArrowDown,
+          title: l10n.import,
+          subtitle: l10n.importHint,
+          onTap: () => context.go(Routes.import),
+        ),
+        SettingRow(
+          icon: KIcons.binClock,
+          title: l10n.trash,
+          subtitle: trashCount == null
+              ? null
+              : l10n.trashSummary(trashCount, trashDays),
+          onTap: () => context.go(Routes.trash),
+        ),
+      ],
     );
   }
 }
@@ -132,7 +215,7 @@ class _ExportRow extends ConsumerWidget {
     final locale = Localizations.localeOf(context).toString();
 
     return SettingRow(
-      icon: KIcons.upload,
+      icon: KIcons.inboxArrowUp,
       title: l10n.export,
       subtitle: none
           ? l10n.exportNoEntries
@@ -142,27 +225,6 @@ class _ExportRow extends ConsumerWidget {
           ? l10n.exportLastToday
           : l10n.exportLast(DateFormat.yMMMd(locale).format(last.toLocal())),
       onTap: none ? null : () => context.go(Routes.export),
-    );
-  }
-}
-
-/// "Check for a new version", in Kronoer Preview only: whether it asks GitHub
-/// once a day for a newer Preview.
-class _UpdateCheckRow extends ConsumerWidget {
-  const _UpdateCheckRow();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final on = ref.watch(updateCheckProvider).on;
-    final notifier = ref.read(updateCheckProvider.notifier);
-
-    return SettingRow(
-      icon: KIcons.download,
-      title: l10n.updateCheck,
-      subtitle: l10n.updateCheckHint,
-      trailing: Switch(value: on, onChanged: notifier.setOn),
-      onTap: () => notifier.setOn(!on),
     );
   }
 }
@@ -245,8 +307,8 @@ class _AppLockRows extends ConsumerWidget {
   }
 }
 
-/// The Writing reminder's switch, its time, and "Skip if I already wrote".
-/// The last two are enabled only while the reminder is on.
+/// The Writing reminder's section: Show, its time, and "Skip if I already
+/// wrote". The last two are enabled only while the reminder is on.
 class _WritingReminderRows extends ConsumerWidget {
   const _WritingReminderRows();
 
@@ -278,9 +340,9 @@ class _WritingReminderRows extends ConsumerWidget {
     return Column(
       children: [
         SettingRow(
-          icon: KIcons.bell,
-          title: l10n.writingReminder,
-          subtitle: l10n.writingReminderHint,
+          icon: KIcons.alarmClock,
+          title: l10n.reminderShow,
+          subtitle: l10n.reminderShowHint,
           trailing: Switch(value: on, onChanged: toggle),
           onTap: () => toggle(!on),
         ),
@@ -313,20 +375,21 @@ class _WritingReminderRows extends ConsumerWidget {
   }
 }
 
+/// The header of a section on a category's page, lined up with the row
+/// titles.
 class _SectionHeader extends StatelessWidget {
-  const _SectionHeader(this.title, {this.first = false});
+  const _SectionHeader(this.title);
 
   final String title;
-  final bool first;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-        Space.xl,
-        first ? Space.s : Space.l,
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        64,
+        Space.s,
         Space.xl,
         Space.xs,
       ),
@@ -344,7 +407,7 @@ class _SectionHeader extends StatelessWidget {
 }
 
 /// A full page of radio rows: a choice applies on tap and the page stays
-/// open, showing it; back returns to Settings.
+/// open, showing it; back returns to the page it came from.
 class _ChoicePage<T> extends StatelessWidget {
   const _ChoicePage({
     required this.title,
@@ -468,9 +531,7 @@ class LanguageScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final deviceChoice = deviceLanguage().languageCode == 'id'
-        ? LanguageChoice.indonesian
-        : LanguageChoice.english;
+    final deviceChoice = deviceLanguageChoice();
 
     return _ChoicePage<LanguageChoice>(
       title: l10n.language,

@@ -59,15 +59,10 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// Opens Settings and scrolls to its Trash row.
+  /// Opens Settings, then Data, where the Trash row is.
   Future<void> openSettings(WidgetTester tester) async {
     await tap(tester, find.text('Settings'));
-    await tester.scrollUntilVisible(
-      find.text('Trash'),
-      100,
-      scrollable: find.byType(Scrollable).last,
-    );
-    await tester.pumpAndSettle();
+    await tap(tester, find.text('Data'));
   }
 
   /// Opens Settings, then Trash, then Books and Entries.

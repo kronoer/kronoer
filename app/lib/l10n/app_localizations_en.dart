@@ -66,6 +66,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSecurity => 'Security';
 
   @override
+  String get settingsSecurityHint => 'App lock, lock again';
+
+  @override
   String get appLock => 'App lock';
 
   @override
@@ -270,9 +273,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ok => 'OK';
 
   @override
-  String get settingsAppearance => 'Appearance';
-
-  @override
   String get theme => 'Theme';
 
   @override
@@ -297,13 +297,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageNameEnglish => 'English';
 
   @override
-  String get settingsReminders => 'Reminders';
+  String get settingsNotifications => 'Notifications';
+
+  @override
+  String get settingsNotificationsHint => 'Writing reminder, time';
 
   @override
   String get writingReminder => 'Writing reminder';
 
   @override
-  String get writingReminderHint => 'A daily notification to start writing';
+  String get reminderShow => 'Show';
+
+  @override
+  String get reminderShowHint => 'Every day, to start writing';
 
   @override
   String get reminderTime => 'Time';
@@ -335,6 +341,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsData => 'Data';
+
+  @override
+  String get settingsDataHint => 'Export, import, Trash';
 
   @override
   String get export => 'Export';
@@ -635,7 +644,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutKronoer => 'About Kronoer';
 
   @override
-  String get aboutHint => 'Version, open source licenses, privacy';
+  String get aboutHint => 'Version, licenses';
 
   @override
   String get updateCheck => 'Check for a new version';

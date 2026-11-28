@@ -73,39 +73,74 @@ void main() {
   );
 
   group('Settings', () {
-    testWidgets('has the five sections', (tester) async {
-      await openSettings(tester);
-
-      for (final section in [
-        'Security',
-        'Appearance',
-        'Reminders',
-        'Data',
-        'About',
-      ]) {
-        await tester.scrollUntilVisible(find.text(section), 100);
-        expect(find.text(section), findsOneWidget);
-      }
-    });
-
-    testWidgets('Lock again and Export are disabled; Import is not', (
+    testWidgets('has a row for each category, saying what is inside', (
       tester,
     ) async {
       await openSettings(tester);
 
-      // In the order they come, scrolling down.
-      for (final (title, enabled) in [
-        ('App lock', true),
-        ('Lock again', false),
-        ('Theme', true),
-        ('Language', true),
-        ('Export', false),
-        ('Import', true),
-        ('About Kronoer', true),
-      ]) {
-        await tester.scrollUntilVisible(find.text(title), 100);
-        expect(row(tester, title).enabled, enabled, reason: title);
+      final rows = [
+        ('Security', 'App lock, lock again'),
+        ('Theme', 'Follow system'),
+        ('Language', 'Follow device · English'),
+        ('Notifications', 'Writing reminder, time'),
+        ('Data', 'Export, import, Trash'),
+        ('About', 'Version, licenses'),
+      ];
+      for (final (title, hint) in rows) {
+        expect(find.text(title), findsOneWidget, reason: title);
+        expect(find.text(hint), findsOneWidget, reason: hint);
       }
+      // In this order, top to bottom.
+      final tops = [
+        for (final (title, _) in rows) tester.getTopLeft(find.text(title)).dy,
+      ];
+      expect(tops, orderedEquals([...tops]..sort()));
+    });
+
+    testWidgets('each category opens its page, and back returns', (
+      tester,
+    ) async {
+      await openSettings(tester);
+
+      for (final (title, page) in [
+        ('Security', SecuritySettingsScreen),
+        ('Notifications', NotificationSettingsScreen),
+        ('Data', DataSettingsScreen),
+        ('About', AboutScreen),
+      ]) {
+        await tapAndSettle(tester, find.text(title));
+        expect(find.byType(page), findsOneWidget, reason: title);
+        await tapAndSettle(tester, find.byType(BackButton));
+        expect(find.byType(SettingsScreen), findsOneWidget, reason: title);
+      }
+    });
+
+    testWidgets('Lock again is disabled while App lock is off', (tester) async {
+      await openSettings(tester);
+      await tapAndSettle(tester, find.text('Security'));
+
+      expect(row(tester, 'App lock').enabled, isTrue);
+      expect(row(tester, 'Lock again').enabled, isFalse);
+    });
+
+    testWidgets('Export is disabled with no Entry; Import is not', (
+      tester,
+    ) async {
+      await openSettings(tester);
+      await tapAndSettle(tester, find.text('Data'));
+
+      expect(row(tester, 'Export').enabled, isFalse);
+      expect(row(tester, 'Import').enabled, isTrue);
+      expect(row(tester, 'Trash').enabled, isTrue);
+    });
+
+    testWidgets('back from the Trash goes to Data', (tester) async {
+      await openSettings(tester);
+      await tapAndSettle(tester, find.text('Data'));
+      await tapAndSettle(tester, find.text('Trash'));
+
+      await tapAndSettle(tester, find.byType(BackButton));
+      expect(find.byType(DataSettingsScreen), findsOneWidget);
     });
   });
 
@@ -156,24 +191,35 @@ void main() {
   });
 
   group('rows', () {
-    testWidgets('the icon and the switch line up with the title', (
+    testWidgets('the icon and the switch sit between the title and the hint', (
       tester,
     ) async {
       await openSettings(tester);
+      await tapAndSettle(tester, find.text('Security'));
 
       final row = find.widgetWithText(ListTile, 'App lock');
-      final title = tester.getCenter(find.text('App lock')).dy;
+      // The title with the hint under it.
+      final middle = tester
+          .getCenter(
+            find
+                .ancestor(
+                  of: find.text('App lock'),
+                  matching: find.byType(Column),
+                )
+                .first,
+          )
+          .dy;
       expect(
         tester
             .getCenter(find.descendant(of: row, matching: find.byType(KIcon)))
             .dy,
-        closeTo(title, 0.5),
+        closeTo(middle, 0.5),
       );
       expect(
         tester
             .getCenter(find.descendant(of: row, matching: find.byType(Switch)))
             .dy,
-        closeTo(title, 0.5),
+        closeTo(middle, 0.5),
       );
     });
 
@@ -200,6 +246,8 @@ void main() {
   group('language', () {
     testWidgets('English changes the app at once', (tester) async {
       await openSettings(tester, locale: const Locale('id'));
+      // The choice, with the language it follows.
+      expect(find.text('Ikuti perangkat · Bahasa Indonesia'), findsOneWidget);
 
       await tapAndSettle(tester, find.text('Bahasa'));
       expect(find.byType(LanguageScreen), findsOneWidget);
@@ -224,7 +272,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(SettingsScreen), findsOneWidget);
       expect(appBarTitle('Settings'), findsOneWidget);
-      expect(find.text('Appearance'), findsOneWidget);
+      expect(find.text('English'), findsOneWidget);
 
       // Settings is a tab: back goes to the Book tab.
       await tester.binding.handlePopRoute();
@@ -253,12 +301,7 @@ void main() {
       tester,
     ) async {
       await openSettings(tester);
-      await tester.scrollUntilVisible(find.text('About Kronoer'), 100);
-      // Built is not enough: bring it out from under the navigation bar.
-      await tester.ensureVisible(find.text('About Kronoer'));
-      await tester.pumpAndSettle();
-
-      await tapAndSettle(tester, find.text('About Kronoer'));
+      await tapAndSettle(tester, find.text('About'));
 
       expect(find.byType(AboutScreen), findsOneWidget);
       expect(find.text('Version 0.1.0 (1)'), findsOneWidget);
@@ -268,11 +311,7 @@ void main() {
 
     testWidgets('the licenses page lists Keyline and no fonts', (tester) async {
       await openSettings(tester);
-      await tester.scrollUntilVisible(find.text('About Kronoer'), 100);
-      // Built is not enough: bring it out from under the navigation bar.
-      await tester.ensureVisible(find.text('About Kronoer'));
-      await tester.pumpAndSettle();
-      await tapAndSettle(tester, find.text('About Kronoer'));
+      await tapAndSettle(tester, find.text('About'));
 
       await tester.scrollUntilVisible(find.text('Open source licenses'), 100);
       await tester.tap(find.text('Open source licenses'));

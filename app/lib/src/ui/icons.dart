@@ -2,10 +2,14 @@ import 'package:flutter/widgets.dart';
 import 'package:vector_graphics/vector_graphics.dart';
 
 enum KIcons {
+  alarmClock('alarm-clock'),
   arrowLeft('arrow-left'),
   arrowUTurnLeft('arrow-u-turn-left'),
-  bell('bell'),
   bin('bin-2'),
+
+  /// Made for Kronoer, in vectors/icons/custom/: Keyline's bin-2 with a clock
+  /// in the corner, for the Trash, where items wait for a while.
+  binClock('bin-clock'),
   book('book'),
   bookLock('book-lock'),
 
@@ -14,22 +18,30 @@ enum KIcons {
   bookArrowRight('book-arrow-right'),
   calendar('calendar'),
   camera('camera'),
+  chartPie('chart-pie'),
   check('check'),
   chevronRight('chevron-right'),
   clock('clock'),
   copy('copy'),
   download('download'),
   fingerprintPattern('fingerprint-pattern'),
+  globe('globe'),
   image('image'),
   imageOff('image-off'),
+  inboxArrowDown('inbox-arrow-down'),
+  inboxArrowUp('inbox-arrow-up'),
   info('info'),
-  language('language'),
+  keyRound('key-round'),
   lock('lock'),
   moreVertical('more-vertical'),
   pen('pen'),
   pin('pin'),
   pinOff('pin-off'),
   plus('plus'),
+
+  /// Made for Kronoer, in vectors/icons/custom/: Keyline's refresh-cw around
+  /// download's arrow, for checking for a new version.
+  refreshArrowDown('refresh-arrow-down'),
   search('search'),
   settings('settings'),
   star('star'),
@@ -45,6 +57,7 @@ enum KIcons {
   timelineBook('timeline-book'),
   triangleAlert('triangle-alert'),
   upload('upload'),
+  volume('volume'),
   x('x');
 
   const KIcons(this.file);

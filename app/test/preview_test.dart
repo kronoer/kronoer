@@ -80,11 +80,7 @@ void main() {
     await pumpApp(tester, preview: true, started: true);
     await tester.tap(_kIcon(KIcons.settings));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('About Kronoer'), 100);
-    // Built is not enough: bring it out from under the navigation bar.
-    await tester.ensureVisible(find.text('About Kronoer'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('About Kronoer'));
+    await tester.tap(find.text('About'));
     await tester.pumpAndSettle();
 
     expect(find.byType(AboutScreen), findsOneWidget);

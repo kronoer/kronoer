@@ -146,7 +146,7 @@ void main() {
       expect(find.byType(WelcomeScreen), findsOneWidget);
       return;
     }
-    container.read(routerProvider).go(Routes.settings);
+    container.read(routerProvider).go(Routes.data);
     await tester.pumpAndSettle();
   }
 
@@ -188,7 +188,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
-    expect(find.byType(SettingsScreen), findsOneWidget);
+    expect(find.byType(DataSettingsScreen), findsOneWidget);
   });
 
   testWidgets('reads nothing when the picker is closed', (tester) async {
@@ -328,7 +328,7 @@ void main() {
     );
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
-    expect(find.byType(SettingsScreen), findsOneWidget);
+    expect(find.byType(DataSettingsScreen), findsOneWidget);
   });
 
   group('a refused archive', () {

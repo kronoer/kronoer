@@ -18,9 +18,10 @@ import 'package:material_ui/material_ui.dart';
 /// With a Locked Book, the device's own lock is asked for before the
 /// picker: the Archive holds the Locked Books' Entries too.
 class ExportScreen extends ConsumerStatefulWidget {
-  const ExportScreen({super.key, this.back = Routes.settings});
+  const ExportScreen({super.key, this.back = Routes.data});
 
-  /// Where the page leaves to: Settings, or the Book list for its reminder.
+  /// Where the page leaves to: Data in Settings, or the Book list for its
+  /// reminder.
   final String back;
 
   @override

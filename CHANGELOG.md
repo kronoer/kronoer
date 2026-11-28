@@ -6,6 +6,9 @@ What changes in each release of Kronoer, for the people who use it. The format f
 
 ### Changed
 
+- Settings is a short list of categories, each with its own page: Security, Theme, Language, Notifications, Data, and About. Each row says what is inside, or the choice in use. Check for a new version is now in About Kronoer.
+- New icons in Settings: a key for Security, a globe for Language, a speaker for Notifications, a pie chart for Data, an alarm clock for the writing reminder, an inbox with an arrow for Export and Import, a bin with a clock for the Trash, and a circle of arrows for Check for a new version.
+- In a row with a line under its title, the icon and the switch sit in the middle of the row, not beside the title.
 - Menus are larger and easier to read: bigger text, taller rows, and a wider menu even when its items are short.
 - Locked Books have their own icon, a book with a lock, on the Locked Books link, in the Trash, and in Import. The link's name now lines up with the names of the Books below it.
 - About Kronoer is shorter: one line saying that Kronoer is open source, under AGPL-3.0.
@@ -13,7 +16,7 @@ What changes in each release of Kronoer, for the people who use it. The format f
 
 ### Removed
 
-- The ⋮ menu of the Entry editor, and with it Delete Entry there. Delete an Entry from its page or from a list.
+- The menu of the Entry editor, and with it Delete Entry there. Delete an Entry from its page or from a list.
 
 ## [0.1.0] - 2026-11-25
 

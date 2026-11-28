@@ -66,6 +66,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsSecurity => 'Keamanan';
 
   @override
+  String get settingsSecurityHint => 'Kunci aplikasi, kunci lagi';
+
+  @override
   String get appLock => 'Kunci aplikasi';
 
   @override
@@ -251,9 +254,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get ok => 'Oke';
 
   @override
-  String get settingsAppearance => 'Tampilan';
-
-  @override
   String get theme => 'Tema';
 
   @override
@@ -278,13 +278,19 @@ class AppLocalizationsId extends AppLocalizations {
   String get languageNameEnglish => 'Inggris';
 
   @override
-  String get settingsReminders => 'Pengingat';
+  String get settingsNotifications => 'Notifikasi';
+
+  @override
+  String get settingsNotificationsHint => 'Pengingat menulis, jam';
 
   @override
   String get writingReminder => 'Pengingat menulis';
 
   @override
-  String get writingReminderHint => 'Notifikasi harian untuk mulai menulis';
+  String get reminderShow => 'Tampilkan';
+
+  @override
+  String get reminderShowHint => 'Setiap hari, untuk mulai menulis';
 
   @override
   String get reminderTime => 'Jam';
@@ -316,6 +322,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsData => 'Data';
+
+  @override
+  String get settingsDataHint => 'Ekspor, impor, Sampah';
 
   @override
   String get export => 'Ekspor';
@@ -584,7 +593,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get aboutKronoer => 'Tentang Kronoer';
 
   @override
-  String get aboutHint => 'Versi, lisensi open source, privasi';
+  String get aboutHint => 'Versi, lisensi';
 
   @override
   String get updateCheck => 'Cek versi baru';

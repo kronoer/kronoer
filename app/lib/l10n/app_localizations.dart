@@ -195,11 +195,17 @@ abstract class AppLocalizations {
   /// **'{date}, no Entry'**
   String timelineStripNoEntry(String date);
 
-  /// Settings section header.
+  /// Settings category with App lock and Lock again, and the title of its page.
   ///
   /// In en, this message translates to:
   /// **'Security'**
   String get settingsSecurity;
+
+  /// Under Security in Settings: what its page holds.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock, lock again'**
+  String get settingsSecurityHint;
 
   /// Settings row with a switch: App lock asks for the device's own lock before Kronoer opens.
   ///
@@ -495,12 +501,6 @@ abstract class AppLocalizations {
   /// **'OK'**
   String get ok;
 
-  /// Settings section header.
-  ///
-  /// In en, this message translates to:
-  /// **'Appearance'**
-  String get settingsAppearance;
-
   /// Settings row and title of the theme page.
   ///
   /// In en, this message translates to:
@@ -549,23 +549,35 @@ abstract class AppLocalizations {
   /// **'English'**
   String get languageNameEnglish;
 
-  /// Settings section header, for the Writing reminder.
+  /// Settings category with a section for each kind of notification, and the title of its page.
   ///
   /// In en, this message translates to:
-  /// **'Reminders'**
-  String get settingsReminders;
+  /// **'Notifications'**
+  String get settingsNotifications;
 
-  /// Settings row with a switch: a daily notification that invites the user to write.
+  /// Under Notifications in Settings: what its page holds.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing reminder, time'**
+  String get settingsNotificationsHint;
+
+  /// Header of the Writing reminder's section on the Notifications page: a daily notification that invites the user to write.
   ///
   /// In en, this message translates to:
   /// **'Writing reminder'**
   String get writingReminder;
 
-  /// Hint under the Writing reminder row.
+  /// Switch in the Writing reminder section: whether the daily notification comes.
   ///
   /// In en, this message translates to:
-  /// **'A daily notification to start writing'**
-  String get writingReminderHint;
+  /// **'Show'**
+  String get reminderShow;
+
+  /// Hint under Show in the Writing reminder section.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day, to start writing'**
+  String get reminderShowHint;
 
   /// Settings row under the Writing reminder: the time of day it comes. Opens a time picker.
   ///
@@ -615,11 +627,17 @@ abstract class AppLocalizations {
   /// **'What happened today?'**
   String get reminderNotificationText;
 
-  /// Settings section header.
+  /// Settings category with Export, Import, and the Trash, and the title of its page.
   ///
   /// In en, this message translates to:
   /// **'Data'**
   String get settingsData;
+
+  /// Under Data in Settings: what its page holds.
+  ///
+  /// In en, this message translates to:
+  /// **'Export, import, Trash'**
+  String get settingsDataHint;
 
   /// Settings row: opens the Export page.
   ///
@@ -963,7 +981,7 @@ abstract class AppLocalizations {
   /// **'Choose another file'**
   String get importPickAnother;
 
-  /// Settings section header.
+  /// Settings category: opens About Kronoer.
   ///
   /// In en, this message translates to:
   /// **'About'**
@@ -975,10 +993,10 @@ abstract class AppLocalizations {
   /// **'About Kronoer'**
   String get aboutKronoer;
 
-  /// Under About Kronoer in Settings.
+  /// Under About in Settings: what About Kronoer shows.
   ///
   /// In en, this message translates to:
-  /// **'Version, open source licenses, privacy'**
+  /// **'Version, licenses'**
   String get aboutHint;
 
   /// Settings row with a switch, under About, in Kronoer Preview only: once a day, asks GitHub whether a newer Preview is out.

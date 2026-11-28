@@ -13,11 +13,11 @@ import 'package:material_ui/material_ui.dart';
 /// what is added, with "Cancel", then what came of it. A refused archive says
 /// why on the same page, with "Choose another file".
 ///
-/// Opened from Settings, or from Welcome before the user has started; [back]
-/// is where it leaves to when nothing was added. From Welcome, "Cancel" leaves
-/// too.
+/// Opened from Data in Settings, or from Welcome before the user has started;
+/// [back] is where it leaves to when nothing was added. From Welcome, "Cancel"
+/// leaves too.
 class ImportScreen extends ConsumerWidget {
-  const ImportScreen({super.key, this.back = Routes.settings});
+  const ImportScreen({super.key, this.back = Routes.data});
 
   final String back;
 

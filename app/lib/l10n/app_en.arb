@@ -72,7 +72,11 @@
     },
     "settingsSecurity": "Security",
     "@settingsSecurity": {
-        "description": "Settings section header."
+        "description": "Settings category with App lock and Lock again, and the title of its page."
+    },
+    "settingsSecurityHint": "App lock, lock again",
+    "@settingsSecurityHint": {
+        "description": "Under Security in Settings: what its page holds."
     },
     "appLock": "App lock",
     "@appLock": {
@@ -311,10 +315,6 @@
     "@ok": {
         "description": "Dialog button that only closes it."
     },
-    "settingsAppearance": "Appearance",
-    "@settingsAppearance": {
-        "description": "Settings section header."
-    },
     "theme": "Theme",
     "@theme": {
         "description": "Settings row and title of the theme page."
@@ -347,17 +347,25 @@
     "@languageNameEnglish": {
         "description": "English, named in this language, under its own name on the language page. Hidden when it is the same as \"English\"."
     },
-    "settingsReminders": "Reminders",
-    "@settingsReminders": {
-        "description": "Settings section header, for the Writing reminder."
+    "settingsNotifications": "Notifications",
+    "@settingsNotifications": {
+        "description": "Settings category with a section for each kind of notification, and the title of its page."
+    },
+    "settingsNotificationsHint": "Writing reminder, time",
+    "@settingsNotificationsHint": {
+        "description": "Under Notifications in Settings: what its page holds."
     },
     "writingReminder": "Writing reminder",
     "@writingReminder": {
-        "description": "Settings row with a switch: a daily notification that invites the user to write."
+        "description": "Header of the Writing reminder's section on the Notifications page: a daily notification that invites the user to write."
     },
-    "writingReminderHint": "A daily notification to start writing",
-    "@writingReminderHint": {
-        "description": "Hint under the Writing reminder row."
+    "reminderShow": "Show",
+    "@reminderShow": {
+        "description": "Switch in the Writing reminder section: whether the daily notification comes."
+    },
+    "reminderShowHint": "Every day, to start writing",
+    "@reminderShowHint": {
+        "description": "Hint under Show in the Writing reminder section."
     },
     "reminderTime": "Time",
     "@reminderTime": {
@@ -399,7 +407,11 @@
     },
     "settingsData": "Data",
     "@settingsData": {
-        "description": "Settings section header."
+        "description": "Settings category with Export, Import, and the Trash, and the title of its page."
+    },
+    "settingsDataHint": "Export, import, Trash",
+    "@settingsDataHint": {
+        "description": "Under Data in Settings: what its page holds."
     },
     "export": "Export",
     "@export": {
@@ -752,15 +764,15 @@
     },
     "settingsAbout": "About",
     "@settingsAbout": {
-        "description": "Settings section header."
+        "description": "Settings category: opens About Kronoer."
     },
     "aboutKronoer": "About Kronoer",
     "@aboutKronoer": {
         "description": "Settings row and title of the About page."
     },
-    "aboutHint": "Version, open source licenses, privacy",
+    "aboutHint": "Version, licenses",
     "@aboutHint": {
-        "description": "Under About Kronoer in Settings."
+        "description": "Under About in Settings: what About Kronoer shows."
     },
     "updateCheck": "Check for a new version",
     "@updateCheck": {
