@@ -271,21 +271,6 @@ class _EntryEditorScreenState extends ConsumerState<EntryEditorScreen> {
     }
   }
 
-  Future<void> _delete() async {
-    _leaving = true;
-    await _settled();
-    await _save();
-    final saved = _saved;
-    if (!mounted || saved == null) return;
-    // Editing, the read view under the editor goes too.
-    deleteEntryWithUndo(
-      context,
-      ref,
-      saved,
-      screens: widget.entryId != null ? 2 : 1,
-    );
-  }
-
   Future<void> _pickDateTime() async {
     _dismissTimeTaken();
     final l10n = AppLocalizations.of(context);
@@ -440,9 +425,7 @@ class _EntryEditorScreenState extends ConsumerState<EntryEditorScreen> {
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
-          actionsPadding: EdgeInsets.only(
-            right: _saved == null ? Space.m : Space.xs,
-          ),
+          actionsPadding: const EdgeInsets.only(right: Space.m),
           actions: [
             FilledButton(
               style: FilledButton.styleFrom(
@@ -452,7 +435,6 @@ class _EntryEditorScreenState extends ConsumerState<EntryEditorScreen> {
               onPressed: _loading ? null : () => _leave(done: true),
               child: Text(l10n.done),
             ),
-            if (_saved != null) EntryMenu(onDelete: _delete),
           ],
         ),
         body: _loading

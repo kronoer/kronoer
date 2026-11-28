@@ -4,7 +4,6 @@ import 'package:kronoer/src/app.dart';
 import 'package:kronoer/src/books/book.dart';
 import 'package:kronoer/src/books/book_screen.dart';
 import 'package:kronoer/src/entries/entry.dart';
-import 'package:kronoer/src/entries/entry_editor_screen.dart';
 import 'package:kronoer/src/entries/entry_moving.dart';
 import 'package:kronoer/src/entries/entry_read_screen.dart';
 import 'package:kronoer/src/storage/in_memory_store.dart';
@@ -392,18 +391,6 @@ void main() {
         find.descendant(of: moved, matching: find.text('Kebun')),
         findsOneWidget,
       );
-    });
-
-    testWidgets('the editor menu has no move', (tester) async {
-      await openMine(tester);
-      await tap(tester, find.text('Pagi ini hujan.'));
-      await tap(tester, find.byTooltip('Edit Entry'));
-      expect(find.byType(EntryEditorScreen), findsOneWidget);
-
-      await tap(tester, _kIcon(KIcons.moreVertical).last);
-
-      expect(find.text('Delete Entry'), findsOneWidget);
-      expect(find.text('Move to another Book'), findsNothing);
     });
   });
 }

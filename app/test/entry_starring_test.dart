@@ -253,17 +253,6 @@ void main() {
       await tap(tester, find.text('Unstar'));
       expect(await starredIn(mine), isEmpty);
     });
-
-    testWidgets('the editor menu has no star', (tester) async {
-      await openMine(tester);
-      await tap(tester, find.text('Pagi ini hujan.'));
-      await tap(tester, find.byTooltip('Edit Entry'));
-
-      await tap(tester, _kIcon(KIcons.moreVertical));
-
-      expect(find.text('Star'), findsNothing);
-      expect(find.text('Delete Entry'), findsOneWidget);
-    });
   });
 
   group('cards', () {

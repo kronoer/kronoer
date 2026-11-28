@@ -281,21 +281,6 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('Gallery'), findsNothing);
     });
-
-    testWidgets('⋮ deletes the Entry with undo', (tester) async {
-      await writeIn(tester, book);
-      await type(tester, 'Hapus aku.');
-
-      await tapAndSettle(tester, _kIcon(KIcons.moreVertical));
-      await tapAndSettle(tester, find.text('Delete Entry'));
-
-      expect(find.byType(BookScreen), findsOneWidget);
-      expect(find.text('Entry moved to the Trash'), findsOneWidget);
-      expect(find.text('Hapus aku.'), findsNothing);
-
-      await tapAndSettle(tester, find.text('Undo'));
-      expect(find.text('Hapus aku.'), findsOneWidget);
-    });
   });
 
   group('entry date', () {

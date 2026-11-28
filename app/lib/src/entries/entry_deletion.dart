@@ -22,28 +22,25 @@ void closeEntryScreens(BuildContext context, String bookId, {int screens = 1}) {
   }
 }
 
-/// Moves [entry] to the Trash with undo: closes its [screens] screens and
-/// shows "Entry moved to the Trash · Undo". No confirmation dialog.
+/// Moves [entry] to the Trash with undo: closes its read view and shows
+/// "Entry moved to the Trash · Undo". No confirmation dialog.
 Future<void> deleteEntryWithUndo(
   BuildContext context,
   WidgetRef ref,
-  Entry entry, {
-  int screens = 1,
-}) => trashEntriesWithUndo(
+  Entry entry,
+) => trashEntriesWithUndo(
   context,
   ref,
   [entry.id],
   onTrashed: () {
-    if (context.mounted) {
-      closeEntryScreens(context, entry.bookId, screens: screens);
-    }
+    if (context.mounted) closeEntryScreens(context, entry.bookId);
   },
 );
 
-/// The ⋮ menu of an Entry, in the read view and the editor. As in the read
-/// view, it starts with "Star" or, for a [starred] Entry, "Unstar" when
-/// [onStar] is given, then has "Copy text" when [onCopy] is and "Move to
-/// another Book" when [onMove] is.
+/// The ⋮ menu of an Entry's read view. It starts with "Star" or, for a
+/// [starred] Entry, "Unstar" when [onStar] is given, then has "Copy text"
+/// when [onCopy] is and "Move to another Book" when [onMove] is. The editor
+/// has no menu: an Entry is deleted from its read view or a list.
 class EntryMenu extends StatelessWidget {
   const EntryMenu({
     required this.onDelete,

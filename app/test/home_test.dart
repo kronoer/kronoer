@@ -404,28 +404,23 @@ void main() {
       expectTimeline(tester);
     });
 
-    for (final from in ['read view', 'editor']) {
-      testWidgets('deleting from the $from returns to Timeline', (
+    testWidgets('deleting from the read view returns to Timeline', (
+      tester,
+    ) async {
+      await openFromTimeline(tester);
+
+      await tapAndSettle(
         tester,
-      ) async {
-        await openFromTimeline(tester);
-        if (from == 'editor') {
-          await tapAndSettle(tester, find.byTooltip('Edit Entry'));
-        }
+        find.byWidgetPredicate(
+          (w) => w is KIcon && w.icon == KIcons.moreVertical,
+        ),
+      );
+      await tapAndSettle(tester, find.text('Delete Entry'));
 
-        await tapAndSettle(
-          tester,
-          find.byWidgetPredicate(
-            (w) => w is KIcon && w.icon == KIcons.moreVertical,
-          ),
-        );
-        await tapAndSettle(tester, find.text('Delete Entry'));
-
-        expectTimeline(tester);
-        expect(find.text('Entry moved to the Trash'), findsOneWidget);
-        expect(find.text('Tomat berbuah.'), findsNothing);
-      });
-    }
+      expectTimeline(tester);
+      expect(find.text('Entry moved to the Trash'), findsOneWidget);
+      expect(find.text('Tomat berbuah.'), findsNothing);
+    });
 
     testWidgets('⋮ has Search and Sort; oldest first flips the list', (
       tester,
