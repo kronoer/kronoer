@@ -343,7 +343,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsData => 'Data';
 
   @override
-  String get settingsDataHint => 'Export, import, Trash';
+  String get settingsDataHint => 'Storage, export, import, Trash';
+
+  @override
+  String get storage => 'Storage';
+
+  @override
+  String get storageHint => 'What Kronoer keeps on this phone';
+
+  @override
+  String get storagePhotos => 'Photos';
+
+  @override
+  String get storageWriting => 'Writing';
+
+  @override
+  String get storageTrash => 'In the Trash';
+
+  @override
+  String storageLabel(
+    String total,
+    String photos,
+    String writing,
+    String trash,
+  ) {
+    return 'Storage: $total, photos $photos, writing $writing, in the Trash $trash';
+  }
 
   @override
   String get export => 'Export';

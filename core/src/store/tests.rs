@@ -3638,3 +3638,148 @@ fn an_import_that_is_stopped_or_fails_leaves_nothing_behind() {
     // Nothing stands in the way of the next one.
     assert_eq!(import(&store, &archive).unwrap().added_entry_count(), 3);
 }
+
+/// The bytes of both files of an Image.
+fn image_bytes(store: &Store, id: Id) -> u64 {
+    [ImageVariant::Full, ImageVariant::Thumbnail]
+        .map(|variant| fs::metadata(store.files.path(id, variant)).unwrap().len())
+        .iter()
+        .sum()
+}
+
+/// The bytes of the database files, as the storage use counts them.
+fn database_bytes(dir: &TempDir) -> u64 {
+    ["", "-wal", "-shm"]
+        .iter()
+        .map(|suffix| {
+            fs::metadata(dir.path().join(format!("{DATABASE_FILE}{suffix}"))).map_or(0, |m| m.len())
+        })
+        .sum()
+}
+
+fn blob_length(store: &Store, entry_id: Id) -> u64 {
+    lock(&store.inner)
+        .conn
+        .query_row(
+            "SELECT length(blob) FROM entry WHERE id = ?1",
+            [entry_id],
+            |row| row.get::<_, i64>(0),
+        )
+        .unwrap() as u64
+}
+
+#[test]
+fn storage_use_of_an_empty_store_is_its_database() {
+    let dir = TempDir::new().unwrap();
+    let store = open(&dir);
+
+    let used = store.storage_use().unwrap();
+    assert_eq!(used.photos, 0);
+    assert_eq!(used.trash, 0);
+    assert!(used.writing > 0);
+    assert_eq!(used.total(), database_bytes(&dir));
+}
+
+#[test]
+fn storage_use_counts_photos_of_entries_and_covers() {
+    let dir = TempDir::new().unwrap();
+    let store = open(&dir);
+    let book = store.create_book("Kebun").unwrap();
+    store
+        .set_book_cover(book.id, b"cover full", b"cover thumb")
+        .unwrap();
+    let mut with_images = draft(book.id, "2026-11-28T08:00:00+07:00", "Panen tomat");
+    with_images.images = vec![new_image("tomat"), new_image("cabai")];
+    let entry = store.save_entry(with_images).unwrap();
+
+    let cover = store.get_book(book.id).unwrap().cover_id.unwrap();
+    let photos = image_bytes(&store, cover)
+        + entry
+            .image_ids
+            .iter()
+            .map(|&id| image_bytes(&store, id))
+            .sum::<u64>();
+    let used = store.storage_use().unwrap();
+    assert_eq!(used.photos, photos);
+    assert_eq!(used.trash, 0);
+    assert_eq!(used.writing, database_bytes(&dir));
+}
+
+#[test]
+fn storage_use_moves_what_is_in_the_trash_to_its_own_part() {
+    let dir = TempDir::new().unwrap();
+    let store = open(&dir);
+    let book = store.create_book("Kebun").unwrap();
+    let mut with_image = draft(book.id, "2026-11-28T08:00:00+07:00", "Panen tomat");
+    with_image.images = vec![new_image("tomat")];
+    let trashed = store.save_entry(with_image).unwrap();
+    let mut kept = draft(book.id, "2026-11-28T09:00:00+07:00", "Siram");
+    kept.images = vec![new_image("selang")];
+    let kept = store.save_entry(kept).unwrap();
+
+    store.trash_entries(&[trashed.id]).unwrap();
+
+    let used = store.storage_use().unwrap();
+    let in_trash = image_bytes(&store, trashed.image_ids[0]) + blob_length(&store, trashed.id);
+    assert_eq!(used.trash, in_trash);
+    assert_eq!(used.photos, image_bytes(&store, kept.image_ids[0]));
+    assert_eq!(
+        used.writing,
+        database_bytes(&dir) - blob_length(&store, trashed.id)
+    );
+    assert_eq!(
+        used.total(),
+        database_bytes(&dir) + used.photos + image_bytes(&store, trashed.image_ids[0])
+    );
+}
+
+#[test]
+fn storage_use_counts_a_book_in_the_trash_with_its_cover_and_entries() {
+    let dir = TempDir::new().unwrap();
+    let store = open(&dir);
+    let book = store.create_book("Kebun").unwrap();
+    store
+        .set_book_cover(book.id, b"cover full", b"cover thumb")
+        .unwrap();
+    let mut with_image = draft(book.id, "2026-11-28T08:00:00+07:00", "Panen tomat");
+    with_image.images = vec![new_image("tomat")];
+    let entry = store.save_entry(with_image).unwrap();
+    let cover = store.get_book(book.id).unwrap().cover_id.unwrap();
+
+    store.trash_book(book.id).unwrap();
+
+    let used = store.storage_use().unwrap();
+    assert_eq!(used.photos, 0);
+    let record: i64 = lock(&store.inner)
+        .conn
+        .query_row(
+            "SELECT length(record) FROM book WHERE id = ?1",
+            [book.id],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(
+        used.trash,
+        image_bytes(&store, cover)
+            + image_bytes(&store, entry.image_ids[0])
+            + blob_length(&store, entry.id)
+            + record as u64
+    );
+}
+
+#[test]
+fn storage_use_counts_locked_books_like_any_other() {
+    let dir = TempDir::new().unwrap();
+    let store = open(&dir);
+    let book = store.create_book("Rahasia").unwrap();
+    let mut with_image = draft(book.id, "2026-11-28T08:00:00+07:00", "Hanya untukku");
+    with_image.images = vec![new_image("surat")];
+    let entry = store.save_entry(with_image).unwrap();
+
+    store.set_books_locked(&[book.id], true).unwrap();
+
+    let used = store.storage_use().unwrap();
+    assert_eq!(used.photos, image_bytes(&store, entry.image_ids[0]));
+    assert_eq!(used.trash, 0);
+    assert_eq!(used.writing, database_bytes(&dir));
+}

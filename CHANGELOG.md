@@ -4,6 +4,10 @@ What changes in each release of Kronoer, for the people who use it. The format f
 
 ## [Unreleased]
 
+### Added
+
+- The Data page in Settings opens with Storage: how much Kronoer keeps on this phone, split into photos, writing, and what waits in the Trash.
+
 ### Changed
 
 - Settings is a short list of categories, each with its own page: Security, Theme, Language, Notifications, Data, and About. Each row says what is inside, or the choice in use. Check for a new version is now in About Kronoer.

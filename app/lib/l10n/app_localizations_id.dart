@@ -324,7 +324,32 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsData => 'Data';
 
   @override
-  String get settingsDataHint => 'Ekspor, impor, Sampah';
+  String get settingsDataHint => 'Penyimpanan, ekspor, impor, Sampah';
+
+  @override
+  String get storage => 'Penyimpanan';
+
+  @override
+  String get storageHint => 'Isi Kronoer di HP ini';
+
+  @override
+  String get storagePhotos => 'Foto';
+
+  @override
+  String get storageWriting => 'Tulisan';
+
+  @override
+  String get storageTrash => 'Di Sampah';
+
+  @override
+  String storageLabel(
+    String total,
+    String photos,
+    String writing,
+    String trash,
+  ) {
+    return 'Penyimpanan: $total, foto $photos, tulisan $writing, di Sampah $trash';
+  }
 
   @override
   String get export => 'Ekspor';

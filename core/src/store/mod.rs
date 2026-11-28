@@ -15,6 +15,7 @@ mod keyring;
 mod master_key;
 mod schema;
 mod search;
+mod usage;
 
 use std::collections::HashSet;
 use std::fs;
@@ -38,6 +39,7 @@ pub use insight::{BookInsight, count_words};
 pub use keyring::Keyring;
 pub use master_key::{DeviceError, MASTER_KEY_LEN, MasterKeyStore, PlatformKeyError};
 pub use search::{MATCH_END, MATCH_START, match_ranges};
+pub use usage::StorageUse;
 
 use self::files::ImageFiles;
 use crate::{

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:kronoer/src/books/book.dart';
@@ -7,10 +8,15 @@ import 'package:kronoer/src/entries/entry.dart';
 import 'package:kronoer/src/entries/entry_repository.dart';
 import 'package:kronoer/src/entries/image_processing.dart';
 import 'package:kronoer/src/rust/api/store.dart';
+import 'package:kronoer/src/storage/storage_use.dart';
 import 'package:kronoer/src/trash/trash.dart';
 
 class InMemoryStore
-    implements BookRepository, EntryRepository, TrashRepository {
+    implements
+        BookRepository,
+        EntryRepository,
+        StorageUseRepository,
+        TrashRepository {
   InMemoryStore({DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
 
   final DateTime Function() _clock;
@@ -438,6 +444,39 @@ class InMemoryStore
 
   @override
   Stream<Book?> watchBook(String id) => _watch(() => _books[id]);
+
+  /// Photos are the bytes of their images; writing is the UTF-8 length of
+  /// each Book's name and description and each Entry's text.
+  @override
+  Stream<StorageUse> watchStorageUse() => _watch(() {
+    int size(ProcessedImage? image) =>
+        image == null ? 0 : image.full.length + image.thumbnail.length;
+    int text(String text) => utf8.encode(text).length;
+    var photos = 0, writing = 0, trash = 0;
+    for (final MapEntry(key: id, value: book) in _books.entries) {
+      final bytes = text(book.name) + text(book.description);
+      final cover = size(_covers[id]);
+      if (_bookTrash.containsKey(id)) {
+        trash += bytes + cover;
+      } else {
+        writing += bytes;
+        photos += cover;
+      }
+    }
+    for (final entry in _entries.values) {
+      final images = entry.imageIds.fold(
+        0,
+        (sum, id) => sum + size(_images[id]),
+      );
+      if (_notInTrash(entry)) {
+        writing += text(entry.text);
+        photos += images;
+      } else {
+        trash += text(entry.text) + images;
+      }
+    }
+    return StorageUse(photos: photos, writing: writing, trash: trash);
+  });
 
   @override
   Stream<BookInsight> watchBookInsight(String id) => _watch(() {

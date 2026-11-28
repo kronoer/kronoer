@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1833093865;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -2003936381;
 
 // Section: executor
 
@@ -1996,6 +1996,55 @@ fn wire__crate__api__store__CoreStore_set_trash_days_impl(
         },
     )
 }
+fn wire__crate__api__store__CoreStore_storage_use_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "CoreStore_storage_use",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<CoreStore>,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::store::StoreFailure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::store::CoreStore::storage_use(&*api_that_guard)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__store__CoreStore_timeline_days_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -3467,6 +3516,20 @@ impl SseDecode for crate::api::store::SearchPage {
     }
 }
 
+impl SseDecode for crate::api::store::StorageUseItem {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_photos = <i64>::sse_decode(deserializer);
+        let mut var_writing = <i64>::sse_decode(deserializer);
+        let mut var_trash = <i64>::sse_decode(deserializer);
+        return crate::api::store::StorageUseItem {
+            photos: var_photos,
+            writing: var_writing,
+            trash: var_trash,
+        };
+    }
+}
+
 impl SseDecode for crate::api::store::StoreChange {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -3722,21 +3785,24 @@ fn pde_ffi_dispatcher_primary_impl(
             data_len,
         ),
         37 => {
+            wire__crate__api__store__CoreStore_storage_use_impl(port, ptr, rust_vec_len, data_len)
+        }
+        38 => {
             wire__crate__api__store__CoreStore_timeline_days_impl(port, ptr, rust_vec_len, data_len)
         }
-        38 => wire__crate__api__store__CoreStore_trash_book_impl(port, ptr, rust_vec_len, data_len),
-        39 => {
+        39 => wire__crate__api__store__CoreStore_trash_book_impl(port, ptr, rust_vec_len, data_len),
+        40 => {
             wire__crate__api__store__CoreStore_trash_count_impl(port, ptr, rust_vec_len, data_len)
         }
-        40 => wire__crate__api__store__CoreStore_trash_days_impl(port, ptr, rust_vec_len, data_len),
-        41 => {
+        41 => wire__crate__api__store__CoreStore_trash_days_impl(port, ptr, rust_vec_len, data_len),
+        42 => {
             wire__crate__api__store__CoreStore_trash_entries_impl(port, ptr, rust_vec_len, data_len)
         }
-        42 => wire__crate__api__store__CoreStore_watch_impl(port, ptr, rust_vec_len, data_len),
-        44 => wire__crate__api__store__ExportJob_default_impl(port, ptr, rust_vec_len, data_len),
-        49 => wire__crate__api__store__ImportJob_default_impl(port, ptr, rust_vec_len, data_len),
-        55 => wire__crate__api__version__init_app_impl(port, ptr, rust_vec_len, data_len),
-        58 => wire__crate__api__store__open_device_store_impl(port, ptr, rust_vec_len, data_len),
+        43 => wire__crate__api__store__CoreStore_watch_impl(port, ptr, rust_vec_len, data_len),
+        45 => wire__crate__api__store__ExportJob_default_impl(port, ptr, rust_vec_len, data_len),
+        50 => wire__crate__api__store__ImportJob_default_impl(port, ptr, rust_vec_len, data_len),
+        56 => wire__crate__api__version__init_app_impl(port, ptr, rust_vec_len, data_len),
+        59 => wire__crate__api__store__open_device_store_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -3749,18 +3815,18 @@ fn pde_ffi_dispatcher_sync_impl(
 ) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        43 => wire__crate__api__store__ExportJob_cancel_impl(ptr, rust_vec_len, data_len),
-        45 => wire__crate__api__store__ExportJob_done_impl(ptr, rust_vec_len, data_len),
-        46 => wire__crate__api__store__ExportJob_new_impl(ptr, rust_vec_len, data_len),
-        47 => wire__crate__api__store__ExportJob_total_impl(ptr, rust_vec_len, data_len),
-        48 => wire__crate__api__store__ImportJob_cancel_impl(ptr, rust_vec_len, data_len),
-        50 => wire__crate__api__store__ImportJob_new_impl(ptr, rust_vec_len, data_len),
-        51 => wire__crate__api__store__ImportJob_progress_impl(ptr, rust_vec_len, data_len),
-        52 => wire__crate__api__store__Keyring_generate_impl(ptr, rust_vec_len, data_len),
-        53 => wire__crate__api__version__core_version_impl(ptr, rust_vec_len, data_len),
-        54 => wire__crate__api__store__count_words_impl(ptr, rust_vec_len, data_len),
-        56 => wire__crate__api__store__match_ranges_impl(ptr, rust_vec_len, data_len),
-        57 => wire__crate__api__store__new_id_impl(ptr, rust_vec_len, data_len),
+        44 => wire__crate__api__store__ExportJob_cancel_impl(ptr, rust_vec_len, data_len),
+        46 => wire__crate__api__store__ExportJob_done_impl(ptr, rust_vec_len, data_len),
+        47 => wire__crate__api__store__ExportJob_new_impl(ptr, rust_vec_len, data_len),
+        48 => wire__crate__api__store__ExportJob_total_impl(ptr, rust_vec_len, data_len),
+        49 => wire__crate__api__store__ImportJob_cancel_impl(ptr, rust_vec_len, data_len),
+        51 => wire__crate__api__store__ImportJob_new_impl(ptr, rust_vec_len, data_len),
+        52 => wire__crate__api__store__ImportJob_progress_impl(ptr, rust_vec_len, data_len),
+        53 => wire__crate__api__store__Keyring_generate_impl(ptr, rust_vec_len, data_len),
+        54 => wire__crate__api__version__core_version_impl(ptr, rust_vec_len, data_len),
+        55 => wire__crate__api__store__count_words_impl(ptr, rust_vec_len, data_len),
+        57 => wire__crate__api__store__match_ranges_impl(ptr, rust_vec_len, data_len),
+        58 => wire__crate__api__store__new_id_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -4184,6 +4250,28 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::store::SearchPage>
     for crate::api::store::SearchPage
 {
     fn into_into_dart(self) -> crate::api::store::SearchPage {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::store::StorageUseItem {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.photos.into_into_dart().into_dart(),
+            self.writing.into_into_dart().into_dart(),
+            self.trash.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::store::StorageUseItem
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::store::StorageUseItem>
+    for crate::api::store::StorageUseItem
+{
+    fn into_into_dart(self) -> crate::api::store::StorageUseItem {
         self
     }
 }
@@ -4725,6 +4813,15 @@ impl SseEncode for crate::api::store::SearchPage {
         <Vec<crate::api::store::SearchHitItem>>::sse_encode(self.hits, serializer);
         <u32>::sse_encode(self.total, serializer);
         <Vec<crate::api::store::BookCountItem>>::sse_encode(self.per_book, serializer);
+    }
+}
+
+impl SseEncode for crate::api::store::StorageUseItem {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i64>::sse_encode(self.photos, serializer);
+        <i64>::sse_encode(self.writing, serializer);
+        <i64>::sse_encode(self.trash, serializer);
     }
 }
 

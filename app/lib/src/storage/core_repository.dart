@@ -9,6 +9,7 @@ import 'package:kronoer/src/entries/image_processing.dart';
 import 'package:kronoer/src/rust/api/store.dart';
 import 'package:kronoer/src/search/search.dart';
 import 'package:kronoer/src/storage/entry_date.dart';
+import 'package:kronoer/src/storage/storage_use.dart';
 import 'package:kronoer/src/trash/trash.dart';
 
 /// Books and Entries in the core's encrypted store. Every watch reads again
@@ -18,6 +19,7 @@ class CoreRepository
         BookRepository,
         EntryRepository,
         SearchRepository,
+        StorageUseRepository,
         TrashRepository {
   /// [pageSize] is how many Entries one read asks the core for.
   CoreRepository(
@@ -98,6 +100,16 @@ class CoreRepository
             wordCount: insight.wordCount,
             imageCount: insight.imageCount,
           );
+  });
+
+  @override
+  Stream<StorageUse> watchStorageUse() => _watch(() async {
+    final used = await _store.storageUse();
+    return StorageUse(
+      photos: used.photos,
+      writing: used.writing,
+      trash: used.trash,
+    );
   });
 
   @override

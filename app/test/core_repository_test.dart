@@ -444,6 +444,27 @@ void main() {
     );
   });
 
+  test('storage use comes from the core and follows the Trash', () async {
+    final used = repository.watchStorageUse();
+    final empty = await used.first;
+    expect(empty.photos, 0);
+    expect(empty.trash, 0);
+    expect(empty.writing, greaterThan(0));
+
+    final book = await repository.createBook('Kebun');
+    final entry = await repository.createEntry(
+      bookId: book.id,
+      text: 'Panen tomat.',
+      images: [image(1)],
+    );
+    final withPhoto = await firstWhere(used, (used) => used.photos > 0);
+    expect(withPhoto.trash, 0);
+
+    await repository.trashEntries([entry.id]);
+    final trashed = await firstWhere(used, (used) => used.photos == 0);
+    expect(trashed.trash, greaterThan(withPhoto.photos));
+  });
+
   test('Starred Entries come from the core, newest first, in pages', () async {
     final book = await repository.createBook('Kebun');
     final entries = [

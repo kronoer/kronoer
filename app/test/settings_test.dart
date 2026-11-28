@@ -7,8 +7,10 @@ import 'package:kronoer/src/rust/api/version.dart';
 import 'package:kronoer/src/settings/about_screen.dart';
 import 'package:kronoer/src/settings/settings.dart';
 import 'package:kronoer/src/settings/settings_screen.dart';
+import 'package:kronoer/src/settings/storage_card.dart';
 import 'package:kronoer/src/storage/in_memory_store.dart';
 import 'package:kronoer/src/storage/storage.dart';
+import 'package:kronoer/src/storage/storage_use.dart';
 import 'package:kronoer/src/ui/icons.dart';
 import 'package:kronoer/src/welcome/has_started.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,6 +18,17 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 Finder _kIcon(KIcons icon) =>
     find.byWidgetPredicate((w) => w is KIcon && w.icon == icon);
+
+/// Storage use that is [used] from the start, or never comes when null.
+class _FixedStorageUse implements StorageUseRepository {
+  _FixedStorageUse(this.used);
+
+  final StorageUse? used;
+
+  @override
+  Stream<StorageUse> watchStorageUse() =>
+      used == null ? const Stream.empty() : Stream.value(used!);
+}
 
 void main() {
   late InMemoryStore store;
@@ -41,6 +54,7 @@ void main() {
   Future<void> openSettings(
     WidgetTester tester, {
     Locale locale = const Locale('en'),
+    StorageUseRepository? storageUse,
   }) async {
     tester.platformDispatcher.localesTestValue = [locale];
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
@@ -52,6 +66,8 @@ void main() {
         overrides: [
           inMemoryStoreProvider.overrideWithValue(store),
           hasStartedProvider.overrideWith(() => HasStartedNotifier(true)),
+          if (storageUse != null)
+            storageUseRepositoryProvider.overrideWithValue(storageUse),
         ],
         child: const KronoerApp(),
       ),
@@ -83,7 +99,7 @@ void main() {
         ('Theme', 'Follow system'),
         ('Language', 'Follow device · English'),
         ('Notifications', 'Writing reminder, time'),
-        ('Data', 'Export, import, Trash'),
+        ('Data', 'Storage, export, import, Trash'),
         ('About', 'Version, licenses'),
       ];
       for (final (title, hint) in rows) {
@@ -141,6 +157,108 @@ void main() {
 
       await tapAndSettle(tester, find.byType(BackButton));
       expect(find.byType(DataSettingsScreen), findsOneWidget);
+    });
+  });
+
+  group('Storage', () {
+    const used = StorageUse(photos: 112000000, writing: 3400000, trash: 0);
+
+    /// The parts the Storage card's bar shows, each as tall as the bar.
+    int barParts(WidgetTester tester) {
+      final parts = find.descendant(
+        of: find.descendant(
+          of: find.byType(StorageCard),
+          matching: find.byType(ClipRRect),
+        ),
+        matching: find.byType(ColoredBox),
+      );
+      for (final part in parts.evaluate()) {
+        expect(part.size!.height, 8);
+      }
+      return parts.evaluate().length;
+    }
+
+    testWidgets('the Data page opens with the total and each part', (
+      tester,
+    ) async {
+      await openSettings(tester, storageUse: _FixedStorageUse(used));
+      await tapAndSettle(tester, find.text('Data'));
+
+      expect(find.text('Storage'), findsOneWidget);
+      expect(find.text('What Kronoer keeps on this phone'), findsOneWidget);
+      expect(find.text('115 MB'), findsOneWidget);
+      for (final (part, size) in [
+        ('Photos', '112 MB'),
+        ('Writing', '3.4 MB'),
+        ('In the Trash', '0 B'),
+      ]) {
+        expect(find.text(part), findsOneWidget, reason: part);
+        expect(find.text(size), findsOneWidget, reason: part);
+      }
+      // A part with nothing in it is only in the legend.
+      expect(barParts(tester), 2);
+      // Above Export, and read as one sentence.
+      expect(
+        tester.getTopLeft(find.byType(StorageCard)).dy,
+        lessThan(tester.getTopLeft(find.text('Export')).dy),
+      );
+      expect(
+        find.bySemanticsLabel(
+          'Storage: 115 MB, photos 112 MB, writing 3.4 MB, in the Trash 0 B',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a tiny part still shows in the bar', (tester) async {
+      await openSettings(
+        tester,
+        storageUse: _FixedStorageUse(
+          const StorageUse(photos: 900000000, writing: 2000, trash: 1),
+        ),
+      );
+      await tapAndSettle(tester, find.text('Data'));
+
+      expect(barParts(tester), 3);
+    });
+
+    testWidgets('in Indonesian, with a decimal comma', (tester) async {
+      await openSettings(
+        tester,
+        locale: const Locale('id'),
+        storageUse: _FixedStorageUse(used),
+      );
+      await tapAndSettle(tester, find.text('Data'));
+
+      expect(find.text('Penyimpanan'), findsOneWidget);
+      expect(find.text('Isi Kronoer di HP ini'), findsOneWidget);
+      expect(find.text('3,4 MB'), findsOneWidget);
+      expect(find.text('Di Sampah'), findsOneWidget);
+    });
+
+    testWidgets('shows its frame until the sizes come', (tester) async {
+      await openSettings(tester, storageUse: _FixedStorageUse(null));
+      await tapAndSettle(tester, find.text('Data'));
+
+      expect(find.text('Storage'), findsOneWidget);
+      expect(find.text('Photos'), findsOneWidget);
+      expect(find.textContaining(' B'), findsNothing);
+    });
+
+    test('sizes are in decimal units, rounded as Android rounds them', () {
+      for (final (bytes, en, id) in [
+        (0, '0 B', '0 B'),
+        (999, '999 B', '999 B'),
+        (1000, '1 KB', '1 KB'),
+        (3400000, '3.4 MB', '3,4 MB'),
+        (9960000, '10 MB', '10 MB'),
+        (999600, '1 MB', '1 MB'),
+        (12345678, '12 MB', '12 MB'),
+        (1234567890, '1.2 GB', '1,2 GB'),
+      ]) {
+        expect(formatSize(bytes, 'en'), en, reason: '$bytes');
+        expect(formatSize(bytes, 'id'), id, reason: '$bytes');
+      }
     });
   });
 

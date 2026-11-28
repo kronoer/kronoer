@@ -238,6 +238,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   SearchPage dco_decode_search_page(dynamic raw);
 
   @protected
+  StorageUseItem dco_decode_storage_use_item(dynamic raw);
+
+  @protected
   StoreChange dco_decode_store_change(dynamic raw);
 
   @protected
@@ -481,6 +484,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SearchPage sse_decode_search_page(SseDeserializer deserializer);
+
+  @protected
+  StorageUseItem sse_decode_storage_use_item(SseDeserializer deserializer);
 
   @protected
   StoreChange sse_decode_store_change(SseDeserializer deserializer);
@@ -798,6 +804,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_search_page(SearchPage self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_storage_use_item(
+    StorageUseItem self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_store_change(StoreChange self, SseSerializer serializer);

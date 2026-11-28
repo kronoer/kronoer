@@ -680,6 +680,17 @@ impl CoreStore {
         })
     }
 
+    /// How much Kronoer keeps on the device: its photos, its writing, and what is in the Trash,
+    /// in bytes.
+    pub fn storage_use(&self) -> Result<StorageUseItem, StoreFailure> {
+        let used = self.store.storage_use()?;
+        Ok(StorageUseItem {
+            photos: used.photos as i64,
+            writing: used.writing as i64,
+            trash: used.trash as i64,
+        })
+    }
+
     /// Saves a new Entry, or a change to one, and returns it as stored.
     pub fn save_entry(&self, draft: EntryDraftItem) -> Result<EntryItem, StoreFailure> {
         let draft = store::EntryDraft {
@@ -938,6 +949,17 @@ pub struct BookInsightItem {
     pub entry_count: u32,
     pub word_count: u32,
     pub image_count: u32,
+}
+
+/// How many bytes Kronoer keeps on the device, in three parts. Locked Books count in them, with
+/// no part of their own.
+pub struct StorageUseItem {
+    /// The Images of Entries and the Covers of Books not in the Trash.
+    pub photos: i64,
+    /// The rest of the database: Books, Entries, and the search index.
+    pub writing: i64,
+    /// Everything in the Trash, its writing and its photos.
+    pub trash: i64,
 }
 
 /// An Entry as stored.

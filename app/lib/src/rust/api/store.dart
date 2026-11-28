@@ -235,6 +235,10 @@ abstract class CoreStore implements RustOpaqueInterface {
   /// once what was deleted longer ago than that. Other numbers fail with `Invalid`.
   Future<void> setTrashDays({required int days});
 
+  /// How much Kronoer keeps on the device: its photos, its writing, and what is in the Trash,
+  /// in bytes.
+  Future<StorageUseItem> storageUse();
+
   /// The days from `from` to `to`, both `YYYY-MM-DD` and both included, with an Entry in the
   /// Timeline, in local time `utc_offset_minutes` east of UTC, earliest first.
   Future<List<String>> timelineDays({
@@ -848,6 +852,37 @@ class SearchPage {
           hits == other.hits &&
           total == other.total &&
           perBook == other.perBook;
+}
+
+/// How many bytes Kronoer keeps on the device, in three parts. Locked Books count in them, with
+/// no part of their own.
+class StorageUseItem {
+  /// The Images of Entries and the Covers of Books not in the Trash.
+  final PlatformInt64 photos;
+
+  /// The rest of the database: Books, Entries, and the search index.
+  final PlatformInt64 writing;
+
+  /// Everything in the Trash, its writing and its photos.
+  final PlatformInt64 trash;
+
+  const StorageUseItem({
+    required this.photos,
+    required this.writing,
+    required this.trash,
+  });
+
+  @override
+  int get hashCode => photos.hashCode ^ writing.hashCode ^ trash.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is StorageUseItem &&
+          runtimeType == other.runtimeType &&
+          photos == other.photos &&
+          writing == other.writing &&
+          trash == other.trash;
 }
 
 /// What a commit changed.

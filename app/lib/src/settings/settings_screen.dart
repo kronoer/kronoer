@@ -12,6 +12,7 @@ import 'package:kronoer/src/reminder/reminder_platform.dart';
 import 'package:kronoer/src/reminder/writing_reminder.dart';
 import 'package:kronoer/src/router.dart';
 import 'package:kronoer/src/settings/settings.dart';
+import 'package:kronoer/src/settings/storage_card.dart';
 import 'package:kronoer/src/storage/storage.dart';
 import 'package:kronoer/src/theme/tokens.dart';
 import 'package:kronoer/src/trash/trash.dart';
@@ -181,6 +182,7 @@ class DataSettingsScreen extends ConsumerWidget {
     return _CategoryPage(
       title: l10n.settingsData,
       children: [
+        const StorageCard(),
         const _ExportRow(),
         SettingRow(
           icon: KIcons.inboxArrowDown,

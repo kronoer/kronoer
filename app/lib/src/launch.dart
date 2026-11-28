@@ -31,6 +31,7 @@ Future<List<Override>> launchOverrides({
     entryRepositoryProvider.overrideWithValue(repository),
     trashRepositoryProvider.overrideWithValue(repository),
     searchRepositoryProvider.overrideWithValue(repository),
+    storageUseRepositoryProvider.overrideWithValue(repository),
     archiveWriterProvider.overrideWithValue(CoreArchiveWriter(store)),
     archiveReaderProvider.overrideWithValue(CoreArchiveReader(store)),
     hasStartedProvider.overrideWith(() => HasStartedNotifier(started)),

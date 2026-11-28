@@ -636,8 +636,49 @@ abstract class AppLocalizations {
   /// Under Data in Settings: what its page holds.
   ///
   /// In en, this message translates to:
-  /// **'Export, import, Trash'**
+  /// **'Storage, export, import, Trash'**
   String get settingsDataHint;
+
+  /// Data page: the title of the Storage card at the top, which shows how much Kronoer keeps on this phone. The total size stands beside it.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage'**
+  String get storage;
+
+  /// Data page, Storage card: the line under the title. Only what Kronoer keeps (its Books, Entries, and photos), not the app itself, so the total differs from Android's App info.
+  ///
+  /// In en, this message translates to:
+  /// **'What Kronoer keeps on this phone'**
+  String get storageHint;
+
+  /// Data page, Storage card: the part of the bar and the legend line for the photos of Entries and the Covers of Books, not counting those in the Trash. Its size stands beside it.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get storagePhotos;
+
+  /// Data page, Storage card: the part of the bar and the legend line for everything else Kronoer keeps: the text of Entries, the Books, and the search index, not counting what is in the Trash. Its size stands beside it.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing'**
+  String get storageWriting;
+
+  /// Data page, Storage card: the part of the bar and the legend line for everything in the Trash, its writing and its photos. Its size stands beside it.
+  ///
+  /// In en, this message translates to:
+  /// **'In the Trash'**
+  String get storageTrash;
+
+  /// Data page, Storage card: what a screen reader says for the whole card, the total and each part's size.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage: {total}, photos {photos}, writing {writing}, in the Trash {trash}'**
+  String storageLabel(
+    String total,
+    String photos,
+    String writing,
+    String trash,
+  );
 
   /// Settings row: opens the Export page.
   ///
