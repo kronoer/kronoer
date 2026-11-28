@@ -70,7 +70,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -2003936381;
+  int get rustContentHash => -48809702;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -294,9 +294,9 @@ abstract class RustLibApi extends BaseApi {
     required int utcOffsetMinutes,
   });
 
-  Future<void> crateApiStoreCoreStoreTrashBook({
+  Future<void> crateApiStoreCoreStoreTrashBooks({
     required CoreStore that,
-    required String id,
+    required List<String> ids,
   });
 
   Future<int> crateApiStoreCoreStoreTrashCount({required CoreStore that});
@@ -1889,9 +1889,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  Future<void> crateApiStoreCoreStoreTrashBook({
+  Future<void> crateApiStoreCoreStoreTrashBooks({
     required CoreStore that,
-    required String id,
+    required List<String> ids,
   }) {
     return handler.executeNormal(
       NormalTask(
@@ -1901,7 +1901,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          sse_encode_String(id, serializer);
+          sse_encode_list_String(ids, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -1913,17 +1913,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_unit,
           decodeErrorData: sse_decode_store_failure,
         ),
-        constMeta: kCrateApiStoreCoreStoreTrashBookConstMeta,
-        argValues: [that, id],
+        constMeta: kCrateApiStoreCoreStoreTrashBooksConstMeta,
+        argValues: [that, ids],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiStoreCoreStoreTrashBookConstMeta =>
+  TaskConstMeta get kCrateApiStoreCoreStoreTrashBooksConstMeta =>
       const TaskConstMeta(
-        debugName: "CoreStore_trash_book",
-        argNames: ["that", "id"],
+        debugName: "CoreStore_trash_books",
+        argNames: ["that", "ids"],
       );
 
   @override
@@ -4817,10 +4817,10 @@ class CoreStoreImpl extends RustOpaque implements CoreStore {
     utcOffsetMinutes: utcOffsetMinutes,
   );
 
-  /// Moves a Book to the Trash, with its Entries. It is no longer pinned or kept out of the
-  /// Timeline.
-  Future<void> trashBook({required String id}) =>
-      RustLib.instance.api.crateApiStoreCoreStoreTrashBook(that: this, id: id);
+  /// Moves Books to the Trash with their Entries, all of them or none. They are no longer
+  /// pinned or kept out of the Timeline.
+  Future<void> trashBooks({required List<String> ids}) => RustLib.instance.api
+      .crateApiStoreCoreStoreTrashBooks(that: this, ids: ids);
 
   /// How many items the Trash holds.
   Future<int> trashCount() =>

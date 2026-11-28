@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -2003936381;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -48809702;
 
 // Section: executor
 
@@ -2102,7 +2102,7 @@ fn wire__crate__api__store__CoreStore_timeline_days_impl(
         },
     )
 }
-fn wire__crate__api__store__CoreStore_trash_book_impl(
+fn wire__crate__api__store__CoreStore_trash_books_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -2110,7 +2110,7 @@ fn wire__crate__api__store__CoreStore_trash_book_impl(
 ) {
     FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
         flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "CoreStore_trash_book",
+            debug_name: "CoreStore_trash_books",
             port: Some(port_),
             mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
         },
@@ -2127,7 +2127,7 @@ fn wire__crate__api__store__CoreStore_trash_book_impl(
             let api_that = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<CoreStore>,
             >>::sse_decode(&mut deserializer);
-            let api_id = <String>::sse_decode(&mut deserializer);
+            let api_ids = <Vec<String>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::store::StoreFailure>((move || {
@@ -2146,7 +2146,7 @@ fn wire__crate__api__store__CoreStore_trash_book_impl(
                     }
                     let api_that_guard = api_that_guard.unwrap();
                     let output_ok =
-                        crate::api::store::CoreStore::trash_book(&*api_that_guard, api_id)?;
+                        crate::api::store::CoreStore::trash_books(&*api_that_guard, api_ids)?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -3790,7 +3790,9 @@ fn pde_ffi_dispatcher_primary_impl(
         38 => {
             wire__crate__api__store__CoreStore_timeline_days_impl(port, ptr, rust_vec_len, data_len)
         }
-        39 => wire__crate__api__store__CoreStore_trash_book_impl(port, ptr, rust_vec_len, data_len),
+        39 => {
+            wire__crate__api__store__CoreStore_trash_books_impl(port, ptr, rust_vec_len, data_len)
+        }
         40 => {
             wire__crate__api__store__CoreStore_trash_count_impl(port, ptr, rust_vec_len, data_len)
         }

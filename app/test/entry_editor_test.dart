@@ -1,14 +1,19 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:kronoer/src/app.dart';
 import 'package:kronoer/src/books/book.dart';
 import 'package:kronoer/src/books/book_screen.dart';
+import 'package:kronoer/src/entries/entry.dart';
 import 'package:kronoer/src/entries/entry_editor_screen.dart';
 import 'package:kronoer/src/entries/entry_read_screen.dart';
 import 'package:kronoer/src/entries/entry_image.dart';
+import 'package:kronoer/src/entries/entry_repository.dart';
+import 'package:kronoer/src/router.dart';
 import 'package:kronoer/src/storage/in_memory_store.dart';
 import 'package:kronoer/src/storage/storage.dart';
 import 'package:kronoer/src/theme/colors.dart';
+import 'package:kronoer/src/trash/trash.dart';
 import 'package:kronoer/src/ui/icons.dart';
 import 'package:kronoer/src/welcome/has_started.dart';
 import 'package:kronoer/src/welcome/welcome_screen.dart';
@@ -17,11 +22,48 @@ import 'package:material_ui/material_ui.dart';
 Finder _kIcon(KIcons icon) =>
     find.byWidgetPredicate((w) => w is KIcon && w.icon == icon);
 
+/// An in-memory store that can be told to fail saving or loading an Entry.
+class _FlakyStore extends InMemoryStore {
+  _FlakyStore({super.clock});
+
+  var failSaving = false;
+  var failLoading = false;
+
+  @override
+  Future<Entry> createEntry({
+    required String bookId,
+    required String text,
+    DateTime? dateTime,
+    List<NewImage> images = const [],
+    List<String> imageIds = const [],
+  }) async {
+    if (failSaving) throw StateError('disk full');
+    return super.createEntry(
+      bookId: bookId,
+      text: text,
+      dateTime: dateTime,
+      images: images,
+      imageIds: imageIds,
+    );
+  }
+
+  @override
+  Future<Entry> updateEntry(Entry entry, {List<ImageDraft>? images}) async {
+    if (failSaving) throw StateError('disk full');
+    return super.updateEntry(entry, images: images);
+  }
+
+  @override
+  Stream<Entry?> watchEntry(String id) => failLoading
+      ? Stream.error(StateError('database busy'))
+      : super.watchEntry(id);
+}
+
 void main() {
   final now = DateTime(2026, 11, 19, 14, 32);
-  late InMemoryStore store;
+  late _FlakyStore store;
 
-  setUp(() => store = InMemoryStore(clock: () => now));
+  setUp(() => store = _FlakyStore(clock: () => now));
   tearDown(() => store.dispose());
 
   Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
@@ -218,7 +260,9 @@ void main() {
       expect(await textsIn(book), isEmpty);
     });
 
-    testWidgets('an Entry emptied before leaving is discarded', (tester) async {
+    testWidgets('a new Entry emptied before leaving is discarded', (
+      tester,
+    ) async {
       await writeIn(tester, book);
       await type(tester, 'Salah tulis.');
       expect(await textsIn(book), hasLength(1));
@@ -228,6 +272,7 @@ void main() {
 
       expect(find.byType(BookScreen), findsOneWidget);
       expect(await textsIn(book), isEmpty);
+      expect(await store.watchTrash().first, isEmpty);
     });
 
     testWidgets('edits an existing Entry', (tester) async {
@@ -243,6 +288,111 @@ void main() {
       expect(find.byType(EntryReadScreen), findsOneWidget);
       expect(find.text('Baru.'), findsOneWidget);
       expect(await textsIn(book), ['Baru.']);
+    });
+
+    group('leaving', () {
+      /// Opens the editor for an existing Entry with [text].
+      Future<void> edit(WidgetTester tester, String text) async {
+        await store.createEntry(bookId: book.id, text: text);
+        await pumpApp(tester);
+        await tapAndSettle(tester, find.text(book.name));
+        await tapAndSettle(tester, find.text(text));
+        await tapAndSettle(tester, _kIcon(KIcons.pen));
+        expect(find.byType(EntryEditorScreen), findsOneWidget);
+      }
+
+      testWidgets('an emptied Entry goes to the Trash, with Undo', (
+        tester,
+      ) async {
+        await edit(tester, 'Lama.');
+
+        await type(tester, '');
+        await tapAndSettle(tester, find.text('Done'));
+
+        expect(find.byType(BookScreen), findsOneWidget);
+        expect(find.text('Entry moved to the Trash'), findsOneWidget);
+        expect(await textsIn(book), isEmpty);
+        expect(await store.watchTrash().first, hasLength(1));
+
+        await tapAndSettle(tester, find.text('Undo'));
+        expect(await textsIn(book), ['Lama.']);
+      });
+
+      testWidgets('a failed save keeps the editor open, then tries again', (
+        tester,
+      ) async {
+        await writeIn(tester, book);
+        store.failSaving = true;
+        await tester.enterText(find.byType(TextField), 'Jangan hilang.');
+
+        await tapAndSettle(tester, find.text('Done'));
+
+        expect(find.byType(EntryEditorScreen), findsOneWidget);
+        expect(
+          find.text(
+            "This Entry couldn't be saved. Your writing is still here.",
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('Jangan hilang.'), findsOneWidget);
+        expect(await textsIn(book), isEmpty);
+
+        store.failSaving = false;
+        await tapAndSettle(tester, find.text('Try again'));
+
+        expect(find.byType(EntryReadScreen), findsOneWidget);
+        expect(await textsIn(book), ['Jangan hilang.']);
+      });
+
+      testWidgets('Back still works after a failed save', (tester) async {
+        await edit(tester, 'Lama.');
+        store.failSaving = true;
+        await tester.enterText(find.byType(TextField), 'Baru.');
+
+        await tapAndSettle(tester, _kIcon(KIcons.arrowLeft));
+        expect(find.byType(EntryEditorScreen), findsOneWidget);
+        expect(await textsIn(book), ['Lama.']);
+
+        store.failSaving = false;
+        await tapAndSettle(tester, _kIcon(KIcons.arrowLeft));
+
+        expect(find.byType(EntryReadScreen), findsOneWidget);
+        expect(await textsIn(book), ['Baru.']);
+      });
+
+      testWidgets('a route change moves an emptied Entry to the Trash too', (
+        tester,
+      ) async {
+        await edit(tester, 'Lama.');
+        await tester.enterText(find.byType(TextField), '');
+
+        tester.element(find.byType(EntryEditorScreen)).go(Routes.books);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(EntryEditorScreen), findsNothing);
+        expect(await textsIn(book), isEmpty);
+        final trashed = await store.watchTrash().first;
+        expect(
+          [for (final item in trashed) (item as TrashedEntry).entry.text],
+          ['Lama.'],
+        );
+      });
+
+      testWidgets('a failed load closes the editor and says so', (
+        tester,
+      ) async {
+        await store.createEntry(bookId: book.id, text: 'Lama.');
+        await pumpApp(tester);
+        await tapAndSettle(tester, find.text(book.name));
+        await tapAndSettle(tester, find.text('Lama.'));
+        store.failLoading = true;
+
+        await tapAndSettle(tester, _kIcon(KIcons.pen));
+
+        expect(find.byType(EntryEditorScreen), findsNothing);
+        expect(find.byType(EntryReadScreen), findsOneWidget);
+        expect(find.text("This Entry couldn't be opened."), findsOneWidget);
+      });
     });
 
     testWidgets('images can be taken out', (tester) async {

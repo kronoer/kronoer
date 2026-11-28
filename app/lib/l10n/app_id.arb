@@ -221,6 +221,8 @@
     "camera": "Kamera",
     "imageLimit": "Satu Entry bisa memuat paling banyak {max} foto.",
     "imageNotAdded": "Foto ini tidak bisa ditambahkan.",
+    "entryNotSaved": "Entry ini belum bisa disimpan. Tulisanmu masih di sini.",
+    "entryNotOpened": "Entry ini tidak bisa dibuka.",
     "imagePreparing": "Menyiapkan foto",
     "imageUnreadable": "Foto tidak bisa dibuka",
     "openImage": "Foto {index} dari {count}, buka layar penuh",

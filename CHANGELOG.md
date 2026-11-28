@@ -17,6 +17,13 @@ What changes in each release of Kronoer, for the people who use it. The format f
 - Locked Books have their own icon, a book with a lock, on the Locked Books link, in the Trash, and in Import. The link's name now lines up with the names of the Books below it.
 - About Kronoer is shorter: one line saying that Kronoer is open source, under AGPL-3.0.
 - Centered titles and messages, as on empty pages, Welcome, and the lock screen, break into lines of about the same length instead of leaving one word on the last line.
+- An Entry you empty while editing it goes to the Trash, with Undo, instead of being deleted for good. A new Entry left empty is still discarded.
+
+### Fixed
+
+- Leaving the editor when the Entry cannot be saved, as when the phone is full, no longer loses what you wrote: the editor stays open, says so, and lets you try again.
+- When an Entry cannot be opened for editing, the editor closes and says so instead of staying blank.
+- Deleting several Books at once moves all of them to the Trash, or none if something goes wrong.
 
 ### Removed
 

@@ -28,6 +28,17 @@ Future<void> trashEntriesWithUndo(
 
   await trash.trashEntries(ids);
   onTrashed?.call();
+  showEntriesTrashed(messenger, l10n, trash, ids);
+}
+
+/// Says in a snackbar that the Entries [ids] are in the Trash, with "Undo",
+/// which restores them.
+void showEntriesTrashed(
+  ScaffoldMessengerState messenger,
+  AppLocalizations l10n,
+  TrashRepository trash,
+  List<String> ids,
+) {
   messenger
     ..hideCurrentSnackBar()
     ..showSnackBar(
@@ -98,9 +109,7 @@ Future<void> trashBooksWithUndo(
   final trash = ref.read(trashRepositoryProvider);
   final repository = ref.read(bookRepositoryProvider);
 
-  for (final book in books) {
-    await trash.trashBook(book.id);
-  }
+  await trash.trashBooks([for (final book in books) book.id]);
   Future<void> undo() async {
     await trash.restore(bookIds: [for (final book in books) book.id]);
     for (final book in books) {

@@ -554,7 +554,7 @@
     },
     "tryAgain": "Try again",
     "@tryAgain": {
-        "description": "Button on the failed Export page: back to the Export page."
+        "description": "Tries a failed action again: the button on the failed Export page, back to the Export page, and the action of entryNotSaved, which tries to save and leave the editor again."
     },
     "archiveSaved": "Archive saved: {name}",
     "@archiveSaved": {
@@ -1143,6 +1143,14 @@
     "imageNotAdded": "This photo couldn't be added.",
     "@imageNotAdded": {
         "description": "Snackbar when a picked photo cannot be read or prepared."
+    },
+    "entryNotSaved": "This Entry couldn't be saved. Your writing is still here.",
+    "@entryNotSaved": {
+        "description": "Snackbar when leaving the editor fails because the Entry could not be saved: the editor stays open, with tryAgain as its action."
+    },
+    "entryNotOpened": "This Entry couldn't be opened.",
+    "@entryNotOpened": {
+        "description": "Snackbar when the editor cannot load the Entry to edit; the editor closes."
     },
     "imagePreparing": "Preparing photo",
     "@imagePreparing": {

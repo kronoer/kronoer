@@ -915,6 +915,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get imageNotAdded => 'This photo couldn\'t be added.';
 
   @override
+  String get entryNotSaved =>
+      'This Entry couldn\'t be saved. Your writing is still here.';
+
+  @override
+  String get entryNotOpened => 'This Entry couldn\'t be opened.';
+
+  @override
   String get imagePreparing => 'Preparing photo';
 
   @override

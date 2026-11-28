@@ -395,7 +395,7 @@ void main() {
     );
     final book = await store.createBook('A');
     await store.renameBook(book.id, 'A2');
-    await store.trashBook(book.id);
+    await store.trashBooks([book.id]);
     await expectation;
   });
 
@@ -437,7 +437,7 @@ void main() {
       await store.setBooksPinned([book.id], pinned: true);
       await store.setBookInTimeline(book.id, inTimeline: false);
 
-      await store.trashBook(book.id);
+      await store.trashBooks([book.id]);
 
       expect(await bookNames(), isEmpty);
       final [item as TrashedBook] = await store.watchTrash().first;
@@ -458,7 +458,7 @@ void main() {
       final second = await store.createEntry(bookId: a.id, text: '2');
       await store.trashEntries([first.id, second.id]);
       later();
-      await store.trashBook(a.id);
+      await store.trashBooks([a.id]);
 
       expect(
         store.restore(entryIds: [first.id], othersTo: a.id),
@@ -483,7 +483,7 @@ void main() {
       expect(await store.watchEntry(entry.id).first, isNull);
       expect(await trashIds(), [other.id]);
 
-      await store.trashBook(book.id);
+      await store.trashBooks([book.id]);
       await store.emptyTrash();
       expect(await trashIds(), isEmpty);
       expect(await store.watchBook(book.id).first, isNull);

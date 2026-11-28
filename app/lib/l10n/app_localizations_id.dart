@@ -862,6 +862,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get imageNotAdded => 'Foto ini tidak bisa ditambahkan.';
 
   @override
+  String get entryNotSaved =>
+      'Entry ini belum bisa disimpan. Tulisanmu masih di sini.';
+
+  @override
+  String get entryNotOpened => 'Entry ini tidak bisa dibuka.';
+
+  @override
   String get imagePreparing => 'Menyiapkan foto';
 
   @override

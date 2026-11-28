@@ -164,7 +164,8 @@ class CoreRepository
   );
 
   @override
-  Future<void> trashBook(String id) => _store.trashBook(id: id);
+  Future<void> trashBooks(Iterable<String> ids) =>
+      _store.trashBooks(ids: ids.toList());
 
   @override
   Future<void> trashEntries(Iterable<String> ids) =>
