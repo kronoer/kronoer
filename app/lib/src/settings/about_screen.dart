@@ -6,6 +6,7 @@ import 'package:kronoer/src/router.dart';
 import 'package:kronoer/src/rust/api/version.dart';
 import 'package:kronoer/src/settings/settings.dart';
 import 'package:kronoer/src/theme/tokens.dart';
+import 'package:kronoer/src/ui/centered_text.dart';
 import 'package:kronoer/src/ui/icons.dart';
 import 'package:kronoer/src/ui/wordmark.dart';
 import 'package:material_ui/material_ui.dart';
@@ -87,13 +88,7 @@ class AboutScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: Space.l),
-          Text(l10n.aboutText, style: paragraph, textAlign: TextAlign.center),
-          const SizedBox(height: Space.m),
-          Text(
-            l10n.openSourceText,
-            style: paragraph,
-            textAlign: TextAlign.center,
-          ),
+          CenteredText(l10n.openSourceText, style: paragraph),
           const SizedBox(height: Space.s),
           Center(
             child: TextButton(

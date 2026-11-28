@@ -6,6 +6,7 @@ import 'package:kronoer/src/lock/app_lock.dart';
 import 'package:kronoer/src/router.dart';
 import 'package:kronoer/src/settings/about_screen.dart';
 import 'package:kronoer/src/theme/tokens.dart';
+import 'package:kronoer/src/ui/centered_text.dart';
 import 'package:kronoer/src/ui/icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -171,21 +172,19 @@ class _LockScreenState extends ConsumerState<LockScreen> {
                         const SizedBox(height: Space.xl),
                         Semantics(
                           header: true,
-                          child: Text(
+                          child: CenteredText(
                             l10n.lockedTitle,
                             style: theme.textTheme.titleLarge,
-                            textAlign: TextAlign.center,
                           ),
                         ),
                         const SizedBox(height: Space.l),
                         ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 280),
-                          child: Text(
+                          child: CenteredText(
                             l10n.lockedMessage,
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant,
                             ),
-                            textAlign: TextAlign.center,
                           ),
                         ),
                       ],

@@ -8,6 +8,8 @@ What changes in each release of Kronoer, for the people who use it. The format f
 
 - Menus are larger and easier to read: bigger text, taller rows, and a wider menu even when its items are short.
 - Locked Books have their own icon, a book with a lock, on the Locked Books link, in the Trash, and in Import. The link's name now lines up with the names of the Books below it.
+- About Kronoer is shorter: one line saying that Kronoer is open source, under AGPL-3.0.
+- Centered titles and messages, as on empty pages, Welcome, and the lock screen, break into lines of about the same length instead of leaving one word on the last line.
 
 ### Removed
 

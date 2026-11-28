@@ -1,4 +1,5 @@
 import 'package:kronoer/src/theme/tokens.dart';
+import 'package:kronoer/src/ui/centered_text.dart';
 import 'package:kronoer/src/ui/icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vector_graphics/vector_graphics.dart';
@@ -53,14 +54,13 @@ class EmptyState extends StatelessWidget {
                       ),
               ),
             ),
-            Text(title, style: text.titleLarge, textAlign: TextAlign.center),
+            CenteredText(title, style: text.titleLarge),
             if (message case final message?)
-              Text(
+              CenteredText(
                 message,
                 style: text.bodyMedium?.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
-                textAlign: TextAlign.center,
               ),
           ],
         ),

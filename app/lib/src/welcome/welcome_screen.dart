@@ -4,6 +4,7 @@ import 'package:kronoer/l10n/app_localizations.dart';
 import 'package:kronoer/src/router.dart';
 import 'package:kronoer/src/storage/storage.dart';
 import 'package:kronoer/src/theme/tokens.dart';
+import 'package:kronoer/src/ui/centered_text.dart';
 import 'package:kronoer/src/ui/icons.dart';
 import 'package:kronoer/src/ui/wordmark.dart';
 import 'package:kronoer/src/welcome/has_started.dart';
@@ -74,17 +75,15 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                         Column(
                           spacing: Space.s,
                           children: [
-                            Text(
+                            CenteredText(
                               l10n.welcomeTitle,
                               style: theme.textTheme.titleLarge,
-                              textAlign: TextAlign.center,
                             ),
-                            Text(
+                            CenteredText(
                               l10n.welcomeMessage,
                               style: theme.textTheme.bodyLarge?.copyWith(
                                 color: muted,
                               ),
-                              textAlign: TextAlign.center,
                             ),
                           ],
                         ),

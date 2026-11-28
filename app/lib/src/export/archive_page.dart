@@ -1,4 +1,5 @@
 import 'package:kronoer/src/theme/tokens.dart';
+import 'package:kronoer/src/ui/centered_text.dart';
 import 'package:kronoer/src/ui/icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -77,15 +78,14 @@ class ArchivePage extends StatelessWidget {
                 const SizedBox(height: Space.xl),
                 Semantics(
                   header: true,
-                  child: Text(
+                  child: CenteredText(
                     title,
                     style: theme.textTheme.headlineSmall,
-                    textAlign: TextAlign.center,
                   ),
                 ),
                 if (text case final text?) ...[
                   const SizedBox(height: Space.l),
-                  Text(text, style: muted, textAlign: TextAlign.center),
+                  CenteredText(text, style: muted),
                 ],
                 if (content case final content?) ...[
                   const SizedBox(height: Space.xl),
@@ -93,12 +93,11 @@ class ArchivePage extends StatelessWidget {
                 ],
                 if (note case final note?) ...[
                   const SizedBox(height: Space.xl),
-                  Text(
+                  CenteredText(
                     note,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),
-                    textAlign: TextAlign.center,
                   ),
                 ],
               ],

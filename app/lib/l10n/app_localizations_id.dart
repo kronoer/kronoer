@@ -601,12 +601,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get privacyNote => 'Data kamu hanya ada di perangkat ini';
 
   @override
-  String get aboutText =>
-      'Kronoer adalah tempat pribadi untuk menulis. Tulisanmu disimpan sebagai Entry di dalam Book, terenkripsi di perangkatmu.';
-
-  @override
   String get openSourceText =>
-      'Kronoer open source. Aplikasinya berlisensi AGPL-3.0, inti kriptografinya MIT atau Apache-2.0. Font, ikon, dan pustaka lain memakai lisensinya masing-masing.';
+      'Kronoer adalah aplikasi open source dengan lisensi AGPL-3.0.';
 
   @override
   String get licenses => 'Lisensi open source';

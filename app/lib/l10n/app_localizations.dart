@@ -1005,16 +1005,10 @@ abstract class AppLocalizations {
   /// **'Your data is only on this device'**
   String get privacyNote;
 
-  /// About page, what Kronoer is.
+  /// About page, under the privacy note: the one line about Kronoer, that it is open source and its license.
   ///
   /// In en, this message translates to:
-  /// **'Kronoer is a private place to write. What you write is kept as Entries in Books, encrypted on your device.'**
-  String get aboutText;
-
-  /// About page, the licenses.
-  ///
-  /// In en, this message translates to:
-  /// **'Kronoer is open source. The app is licensed under AGPL-3.0, its cryptographic core under MIT or Apache-2.0. Fonts, icons, and other libraries use their own licenses.'**
+  /// **'Kronoer is an open source app licensed under AGPL-3.0.'**
   String get openSourceText;
 
   /// Button on the About page that opens the licenses page.

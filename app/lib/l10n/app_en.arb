@@ -788,13 +788,9 @@
     "@privacyNote": {
         "description": "Privacy note on the About page."
     },
-    "aboutText": "Kronoer is a private place to write. What you write is kept as Entries in Books, encrypted on your device.",
-    "@aboutText": {
-        "description": "About page, what Kronoer is."
-    },
-    "openSourceText": "Kronoer is open source. The app is licensed under AGPL-3.0, its cryptographic core under MIT or Apache-2.0. Fonts, icons, and other libraries use their own licenses.",
+    "openSourceText": "Kronoer is an open source app licensed under AGPL-3.0.",
     "@openSourceText": {
-        "description": "About page, the licenses."
+        "description": "About page, under the privacy note: the one line about Kronoer, that it is open source and its license."
     },
     "licenses": "Open source licenses",
     "@licenses": {

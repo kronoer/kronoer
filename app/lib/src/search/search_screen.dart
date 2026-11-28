@@ -16,6 +16,7 @@ import 'package:kronoer/src/search/search_bar_hero.dart';
 import 'package:kronoer/src/storage/storage.dart';
 import 'package:kronoer/src/theme/tokens.dart';
 import 'package:kronoer/src/theme/typography.dart';
+import 'package:kronoer/src/ui/centered_text.dart';
 import 'package:kronoer/src/ui/card.dart';
 import 'package:kronoer/src/ui/icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -603,17 +604,15 @@ class _None extends StatelessWidget {
                 color: scheme.onSurfaceVariant,
               ),
             ),
-            Text(
+            CenteredText(
               title,
-              textAlign: TextAlign.center,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontSize: 18,
                 height: 26 / 18,
               ),
             ),
-            Text(
+            CenteredText(
               message,
-              textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: scheme.onSurfaceVariant,
               ),

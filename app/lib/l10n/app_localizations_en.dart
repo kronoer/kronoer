@@ -652,12 +652,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacyNote => 'Your data is only on this device';
 
   @override
-  String get aboutText =>
-      'Kronoer is a private place to write. What you write is kept as Entries in Books, encrypted on your device.';
-
-  @override
   String get openSourceText =>
-      'Kronoer is open source. The app is licensed under AGPL-3.0, its cryptographic core under MIT or Apache-2.0. Fonts, icons, and other libraries use their own licenses.';
+      'Kronoer is an open source app licensed under AGPL-3.0.';
 
   @override
   String get licenses => 'Open source licenses';
