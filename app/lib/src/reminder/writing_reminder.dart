@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kronoer/l10n/app_localizations.dart';
 import 'package:kronoer/src/lock/app_lock.dart';
+import 'package:kronoer/src/reminder/reminder_channel.dart';
 import 'package:kronoer/src/reminder/reminder_platform.dart';
 import 'package:kronoer/src/router.dart';
 import 'package:kronoer/src/settings/saved_settings.dart';
@@ -219,14 +220,19 @@ class WritingReminderNotifier extends Notifier<WritingReminder> {
         skipIfWritten: state.skipIfWritten,
       );
       final l10n = reminderLocalizations(ref.read(languageProvider));
+      final channel = ref.read(reminderChannelProvider.notifier);
       await _platform.schedule(
         ReminderSchedule(
           first: nextReminder(now: now, time: state.time, skipped: skipped),
           time: state.time,
           skipped: skipped,
           text: l10n.reminderNotificationText,
+          channelId: channel.id,
+          channel: ref.read(reminderChannelProvider),
         ),
       );
+      // Made just now, if it was not there yet.
+      unawaited(channel.refresh());
     } on Object catch (error) {
       // Tried again the next time the app opens.
       debugPrint('The Writing reminder could not be scheduled: $error');

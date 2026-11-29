@@ -98,7 +98,7 @@ void main() {
         ('Security', 'App lock, lock again'),
         ('Theme', 'Follow system'),
         ('Language', 'Follow device · English'),
-        ('Notifications', 'Writing reminder, time'),
+        ('Notifications', 'Writing reminder, time, sound, vibration'),
         ('Data', 'Storage, export, import, Trash'),
         ('About', 'Version, licenses'),
       ];

@@ -300,7 +300,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsNotifications => 'Notifications';
 
   @override
-  String get settingsNotificationsHint => 'Writing reminder, time';
+  String get settingsNotificationsHint =>
+      'Writing reminder, time, sound, vibration';
 
   @override
   String get writingReminder => 'Writing reminder';
@@ -328,6 +329,42 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get skipIfWrittenHint =>
       'Not shown on days you already wrote an Entry';
+
+  @override
+  String get reminderSound => 'Sound';
+
+  @override
+  String get reminderVibration => 'Vibration';
+
+  @override
+  String get reminderHighPriority => 'High priority';
+
+  @override
+  String get reminderHighPriorityHint => 'Shows at the top of the screen';
+
+  @override
+  String get soundDeviceDefault => 'Device default';
+
+  @override
+  String get soundSilent => 'Silent';
+
+  @override
+  String get vibrationDefault => 'Default';
+
+  @override
+  String get vibrationDefaultHint => 'The device\'s pattern';
+
+  @override
+  String get vibrationShort => 'Short';
+
+  @override
+  String get vibrationLong => 'Long';
+
+  @override
+  String get vibrationOff => 'Off';
+
+  @override
+  String get vibrationOn => 'On';
 
   @override
   String get notificationsBlocked =>

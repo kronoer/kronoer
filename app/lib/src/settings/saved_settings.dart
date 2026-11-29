@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:kronoer/src/lock/app_lock.dart';
+import 'package:kronoer/src/reminder/reminder_channel.dart';
 import 'package:kronoer/src/reminder/writing_reminder.dart';
 import 'package:kronoer/src/settings/settings.dart';
 import 'package:kronoer/src/update/update_check.dart';
@@ -19,6 +20,15 @@ abstract final class _Keys {
   /// Minutes after midnight.
   static const reminderTime = 'writing_reminder_time';
   static const reminderSkip = 'writing_reminder_skip';
+
+  /// The Writing reminder's channel, and what it is made with.
+  static const reminderChannel = 'writing_reminder_channel';
+
+  /// `default`, `silent`, or a sound's URI.
+  static const reminderSound = 'writing_reminder_sound';
+  static const reminderSoundTitle = 'writing_reminder_sound_title';
+  static const reminderVibration = 'writing_reminder_vibration';
+  static const reminderHighPriority = 'writing_reminder_high_priority';
 
   /// Milliseconds since the epoch.
   static const lastEntryCreated = 'last_entry_created';
@@ -56,6 +66,7 @@ class SavedSettings {
     this.language = LanguageChoice.device,
     this.hasStarted,
     this.writingReminder = const WritingReminder(),
+    this.reminderChannel = const SavedReminderChannel(),
     this.lastEntryCreated,
     this.appLock = const AppLockSettings(),
     this.lastExport,
@@ -71,6 +82,10 @@ class SavedSettings {
   final bool? hasStarted;
 
   final WritingReminder writingReminder;
+
+  /// The Writing reminder's channel. These settings belong to this device,
+  /// like Theme and Language.
+  final SavedReminderChannel reminderChannel;
 
   /// When this device last created an Entry, for the Writing reminder's
   /// "Skip if I already wrote".
@@ -106,6 +121,13 @@ class SavedSettings {
       () => preferences.getInt(_Keys.lastEntryCreated),
     );
     final lockAgain = await read(() => preferences.getString(_Keys.lockAgain));
+    final sound = await read(() => preferences.getString(_Keys.reminderSound));
+    final soundTitle = await read(
+      () => preferences.getString(_Keys.reminderSoundTitle),
+    );
+    final vibration = await read(
+      () => preferences.getString(_Keys.reminderVibration),
+    );
     final exported = await read(() => preferences.getInt(_Keys.lastExport));
     final later = await read(
       () => preferences.getInt(_Keys.exportReminderLater),
@@ -131,6 +153,29 @@ class SavedSettings {
             : defaultReminderTime,
         skipIfWritten:
             await read(() => preferences.getBool(_Keys.reminderSkip)) ?? false,
+      ),
+      reminderChannel: SavedReminderChannel(
+        id:
+            await read(() => preferences.getString(_Keys.reminderChannel)) ??
+            writingReminderChannelId,
+        choices: ReminderChannel(
+          sound: switch (sound) {
+            'silent' => const SilentSound(),
+            final String uri when uri != 'default' => ToneSound(
+              uri: uri,
+              title: soundTitle ?? '',
+            ),
+            _ => const DeviceDefaultSound(),
+          },
+          vibration:
+              ReminderVibration.values.asNameMap()[vibration] ??
+              ReminderVibration.deviceDefault,
+          highPriority:
+              await read(
+                () => preferences.getBool(_Keys.reminderHighPriority),
+              ) ??
+              false,
+        ),
       ),
       lastEntryCreated: created == null
           ? null
@@ -214,6 +259,24 @@ Future<void> saveWritingReminder(
     reminder.time.hour * 60 + reminder.time.minute,
   );
   await preferences.setBool(_Keys.reminderSkip, reminder.skipIfWritten);
+}
+
+Future<void> saveReminderChannel(
+  SharedPreferencesAsync preferences,
+  SavedReminderChannel channel,
+) async {
+  final choices = channel.choices;
+  await preferences.setString(_Keys.reminderChannel, channel.id);
+  await preferences.setString(_Keys.reminderSound, switch (choices.sound) {
+    DeviceDefaultSound() => 'default',
+    SilentSound() => 'silent',
+    ToneSound(:final uri) => uri,
+  });
+  if (choices.sound case ToneSound(:final title)) {
+    await preferences.setString(_Keys.reminderSoundTitle, title);
+  }
+  await preferences.setString(_Keys.reminderVibration, choices.vibration.name);
+  await preferences.setBool(_Keys.reminderHighPriority, choices.highPriority);
 }
 
 Future<void> saveLastEntryCreated(

@@ -558,7 +558,7 @@ abstract class AppLocalizations {
   /// Under Notifications in Settings: what its page holds.
   ///
   /// In en, this message translates to:
-  /// **'Writing reminder, time'**
+  /// **'Writing reminder, time, sound, vibration'**
   String get settingsNotificationsHint;
 
   /// Header of the Writing reminder's section on the Notifications page: a daily notification that invites the user to write.
@@ -608,6 +608,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not shown on days you already wrote an Entry'**
   String get skipIfWrittenHint;
+
+  /// Settings row in the Writing reminder section: the notification's sound. Shows the sound picked and opens the Sound picker; also that picker's title.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound'**
+  String get reminderSound;
+
+  /// Settings row in the Writing reminder section: how the notification vibrates. Shows the choice and opens the Vibration picker; also that picker's title.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibration'**
+  String get reminderVibration;
+
+  /// Settings row with a switch in the Writing reminder section: whether the notification pops up over the screen (Android importance high).
+  ///
+  /// In en, this message translates to:
+  /// **'High priority'**
+  String get reminderHighPriority;
+
+  /// Hint under High priority.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows at the top of the screen'**
+  String get reminderHighPriorityHint;
+
+  /// The device's own notification sound: an option in the Sound picker, and what the Sound row shows when it is picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Device default'**
+  String get soundDeviceDefault;
+
+  /// No sound: an option in the Sound picker, and what the Sound row shows when it is picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Silent'**
+  String get soundSilent;
+
+  /// The device's own vibration pattern: an option in the Vibration picker, and what the Vibration row shows.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get vibrationDefault;
+
+  /// Hint under Default in the Vibration picker.
+  ///
+  /// In en, this message translates to:
+  /// **'The device\'s pattern'**
+  String get vibrationDefaultHint;
+
+  /// A short vibration: an option in the Vibration picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Short'**
+  String get vibrationShort;
+
+  /// A long vibration: an option in the Vibration picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Long'**
+  String get vibrationLong;
+
+  /// No vibration: an option in the Vibration picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get vibrationOff;
+
+  /// What the Vibration row shows when the notification vibrates with a pattern set in Android's settings, not one of the picker's.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get vibrationOn;
 
   /// Shown under the Writing reminder row when the device does not let Kronoer notify.
   ///

@@ -8,6 +8,7 @@ import 'package:kronoer/src/export/export.dart';
 import 'package:kronoer/src/home/home_shell.dart';
 import 'package:kronoer/src/lock/app_lock.dart';
 import 'package:kronoer/src/lock/app_lock_platform.dart';
+import 'package:kronoer/src/reminder/reminder_channel.dart';
 import 'package:kronoer/src/reminder/reminder_platform.dart';
 import 'package:kronoer/src/reminder/writing_reminder.dart';
 import 'package:kronoer/src/router.dart';
@@ -309,8 +310,29 @@ class _AppLockRows extends ConsumerWidget {
   }
 }
 
-/// The Writing reminder's section: Show, its time, and "Skip if I already
-/// wrote". The last two are enabled only while the reminder is on.
+/// What the Sound row shows: the sound's name, or how it is set.
+String soundLabel(AppLocalizations l10n, ReminderSound sound) =>
+    switch (sound) {
+      DeviceDefaultSound() => l10n.soundDeviceDefault,
+      SilentSound() => l10n.soundSilent,
+      ToneSound(:final title) => title,
+    };
+
+/// What the Vibration row shows: the choice, or "On" for a pattern set in
+/// Android's settings.
+String vibrationLabel(AppLocalizations l10n, ReminderVibration vibration) =>
+    switch (vibration) {
+      ReminderVibration.deviceDefault => l10n.vibrationDefault,
+      ReminderVibration.short => l10n.vibrationShort,
+      ReminderVibration.long => l10n.vibrationLong,
+      ReminderVibration.off => l10n.vibrationOff,
+      ReminderVibration.custom => l10n.vibrationOn,
+    };
+
+/// The Writing reminder's section: Show, its time, "Skip if I already
+/// wrote", its sound, its vibration, and High priority. All but Show are
+/// enabled only while the reminder is on. The last three show what the
+/// notification channel has now, also when it was changed in Android.
 class _WritingReminderRows extends ConsumerWidget {
   const _WritingReminderRows();
 
@@ -319,11 +341,15 @@ class _WritingReminderRows extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final reminder = ref.watch(writingReminderProvider);
     final notifier = ref.read(writingReminderProvider.notifier);
+    final channel = ref.watch(reminderChannelProvider);
     final on = reminder.on;
 
     void toggle(bool value) =>
         unawaited(value ? notifier.turnOn() : notifier.turnOff());
     void toggleSkip(bool value) => unawaited(notifier.setSkipIfWritten(value));
+    void toggleHigh(bool value) => unawaited(
+      ref.read(reminderChannelProvider.notifier).setHighPriority(value),
+    );
 
     Future<void> pickTime() async {
       final picked = await showTimePicker(
@@ -371,6 +397,25 @@ class _WritingReminderRows extends ConsumerWidget {
             onChanged: on ? toggleSkip : null,
           ),
           onTap: on ? () => toggleSkip(!reminder.skipIfWritten) : null,
+        ),
+        SettingRow(
+          title: l10n.reminderSound,
+          subtitle: soundLabel(l10n, channel.sound),
+          onTap: on ? () => context.go(Routes.reminderSound) : null,
+        ),
+        SettingRow(
+          title: l10n.reminderVibration,
+          subtitle: vibrationLabel(l10n, channel.vibration),
+          onTap: on ? () => context.go(Routes.reminderVibration) : null,
+        ),
+        SettingRow(
+          title: l10n.reminderHighPriority,
+          subtitle: l10n.reminderHighPriorityHint,
+          trailing: Switch(
+            value: channel.highPriority,
+            onChanged: on ? toggleHigh : null,
+          ),
+          onTap: on ? () => toggleHigh(!channel.highPriority) : null,
         ),
       ],
     );
@@ -441,7 +486,12 @@ class _ChoicePage<T> extends StatelessWidget {
           if (picked != null) onPick(picked);
         },
         child: ListView(
-          padding: const EdgeInsets.only(top: Space.s),
+          // A padding given drops the bottom inset ListView adds itself,
+          // so a long list (Sound) would end under the navigation bar.
+          padding: EdgeInsets.only(
+            top: Space.s,
+            bottom: Space.s + MediaQuery.paddingOf(context).bottom,
+          ),
           children: [
             if (note case final note?)
               Padding(
@@ -549,6 +599,96 @@ class LanguageScreen extends ConsumerWidget {
           ),
       ],
       onPick: ref.read(languageProvider.notifier).pick,
+    );
+  }
+}
+
+/// The Writing reminder's vibration. A pattern set in Android's settings
+/// selects none of the options.
+class ReminderVibrationScreen extends ConsumerWidget {
+  const ReminderVibrationScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+
+    return _ChoicePage<ReminderVibration>(
+      title: l10n.reminderVibration,
+      value: ref.watch(reminderChannelProvider.select((c) => c.vibration)),
+      options: [
+        (
+          ReminderVibration.deviceDefault,
+          l10n.vibrationDefault,
+          l10n.vibrationDefaultHint,
+        ),
+        (ReminderVibration.short, l10n.vibrationShort, null),
+        (ReminderVibration.long, l10n.vibrationLong, null),
+        (ReminderVibration.off, l10n.vibrationOff, null),
+      ],
+      onPick: ref.read(reminderChannelProvider.notifier).setVibration,
+    );
+  }
+}
+
+/// The Writing reminder's sound: the device default with its name, Silent,
+/// then every notification sound on the device. A pick plays once; it is
+/// kept when the page closes, so trying several makes one new channel, not
+/// one for each.
+class ReminderSoundScreen extends ConsumerStatefulWidget {
+  const ReminderSoundScreen({super.key});
+
+  @override
+  ConsumerState<ReminderSoundScreen> createState() =>
+      _ReminderSoundScreenState();
+}
+
+class _ReminderSoundScreenState extends ConsumerState<ReminderSoundScreen> {
+  // Read now: the pick is kept after the page is gone.
+  late final ReminderChannelNotifier _channel;
+  late final ReminderPlatform _platform;
+  ReminderSound? _picked;
+
+  @override
+  void initState() {
+    super.initState();
+    _channel = ref.read(reminderChannelProvider.notifier);
+    _platform = ref.read(reminderPlatformProvider);
+  }
+
+  @override
+  void dispose() {
+    unawaited(_platform.stopSound());
+    // After this frame: providers may not change while the tree builds.
+    if (_picked case final picked?) {
+      unawaited(Future(() => _channel.setSound(picked)));
+    }
+    super.dispose();
+  }
+
+  void _pick(ReminderSound sound) {
+    setState(() => _picked = sound);
+    unawaited(_platform.playSound(sound));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final sounds = ref.watch(notificationSoundsProvider).value;
+
+    return _ChoicePage<ReminderSound>(
+      title: l10n.reminderSound,
+      value: _picked ?? ref.watch(reminderChannelProvider).sound,
+      options: [
+        (
+          const DeviceDefaultSound(),
+          l10n.soundDeviceDefault,
+          sounds?.defaultTitle,
+        ),
+        (const SilentSound(), l10n.soundSilent, null),
+        for (final tone in sounds?.tones ?? const <ToneSound>[])
+          (tone, tone.title, null),
+      ],
+      onPick: _pick,
     );
   }
 }

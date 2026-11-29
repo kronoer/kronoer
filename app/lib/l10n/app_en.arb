@@ -351,7 +351,7 @@
     "@settingsNotifications": {
         "description": "Settings category with a section for each kind of notification, and the title of its page."
     },
-    "settingsNotificationsHint": "Writing reminder, time",
+    "settingsNotificationsHint": "Writing reminder, time, sound, vibration",
     "@settingsNotificationsHint": {
         "description": "Under Notifications in Settings: what its page holds."
     },
@@ -392,6 +392,54 @@
     "skipIfWrittenHint": "Not shown on days you already wrote an Entry",
     "@skipIfWrittenHint": {
         "description": "Hint under the 'Skip if I already wrote' row: a day the user created an Entry on goes without the reminder."
+    },
+    "reminderSound": "Sound",
+    "@reminderSound": {
+        "description": "Settings row in the Writing reminder section: the notification's sound. Shows the sound picked and opens the Sound picker; also that picker's title."
+    },
+    "reminderVibration": "Vibration",
+    "@reminderVibration": {
+        "description": "Settings row in the Writing reminder section: how the notification vibrates. Shows the choice and opens the Vibration picker; also that picker's title."
+    },
+    "reminderHighPriority": "High priority",
+    "@reminderHighPriority": {
+        "description": "Settings row with a switch in the Writing reminder section: whether the notification pops up over the screen (Android importance high)."
+    },
+    "reminderHighPriorityHint": "Shows at the top of the screen",
+    "@reminderHighPriorityHint": {
+        "description": "Hint under High priority."
+    },
+    "soundDeviceDefault": "Device default",
+    "@soundDeviceDefault": {
+        "description": "The device's own notification sound: an option in the Sound picker, and what the Sound row shows when it is picked."
+    },
+    "soundSilent": "Silent",
+    "@soundSilent": {
+        "description": "No sound: an option in the Sound picker, and what the Sound row shows when it is picked."
+    },
+    "vibrationDefault": "Default",
+    "@vibrationDefault": {
+        "description": "The device's own vibration pattern: an option in the Vibration picker, and what the Vibration row shows."
+    },
+    "vibrationDefaultHint": "The device's pattern",
+    "@vibrationDefaultHint": {
+        "description": "Hint under Default in the Vibration picker."
+    },
+    "vibrationShort": "Short",
+    "@vibrationShort": {
+        "description": "A short vibration: an option in the Vibration picker."
+    },
+    "vibrationLong": "Long",
+    "@vibrationLong": {
+        "description": "A long vibration: an option in the Vibration picker."
+    },
+    "vibrationOff": "Off",
+    "@vibrationOff": {
+        "description": "No vibration: an option in the Vibration picker."
+    },
+    "vibrationOn": "On",
+    "@vibrationOn": {
+        "description": "What the Vibration row shows when the notification vibrates with a pattern set in Android's settings, not one of the picker's."
     },
     "notificationsBlocked": "Allow Kronoer notifications in the device settings",
     "@notificationsBlocked": {

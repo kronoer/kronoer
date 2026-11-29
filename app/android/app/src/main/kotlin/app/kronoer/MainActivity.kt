@@ -13,6 +13,7 @@ import android.os.PersistableBundle
 import android.provider.Settings
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 
 /** A fragment activity: the system prompt for App lock needs one. */
@@ -24,6 +25,12 @@ class MainActivity : FlutterFragmentActivity() {
 
     private val archiveExport = ArchiveExport(this)
     private val archiveImport = ArchiveImport(this)
+
+    private fun channelChoices(call: MethodCall) = WritingReminder.ChannelChoices(
+        sound = call.argument<String>("sound")!!,
+        vibration = call.argument<String>("vibration")!!,
+        highPriority = call.argument<Boolean>("highPriority")!!,
+    )
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -42,7 +49,32 @@ class MainActivity : FlutterFragmentActivity() {
                                 minute = call.argument<Int>("minute")!!,
                                 skipped = call.argument<String>("skipped"),
                                 text = call.argument<String>("text")!!,
+                                channel = call.argument<String>("channel")!!,
+                                choices = channelChoices(call),
                             )
+                            result.success(null)
+                        }
+                        "readChannel" ->
+                            result.success(
+                                WritingReminder.readChannel(this@MainActivity, call.arguments as String),
+                            )
+                        "replaceChannel" -> {
+                            WritingReminder.replaceChannel(
+                                this@MainActivity,
+                                from = call.argument<String>("from")!!,
+                                to = call.argument<String>("to")!!,
+                                choices = channelChoices(call),
+                            )
+                            result.success(null)
+                        }
+                        "notificationSounds" ->
+                            result.success(NotificationSounds.list(this@MainActivity))
+                        "playSound" -> {
+                            NotificationSounds.play(this@MainActivity, call.arguments as String)
+                            result.success(null)
+                        }
+                        "stopSound" -> {
+                            NotificationSounds.stop()
                             result.success(null)
                         }
                         "cancel" -> {

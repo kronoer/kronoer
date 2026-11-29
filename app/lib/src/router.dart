@@ -57,6 +57,8 @@ abstract final class Routes {
 
   /// Notifications: a section for each kind of notification.
   static const notifications = '$settings/notifications';
+  static const reminderSound = '$notifications/sound';
+  static const reminderVibration = '$notifications/vibration';
 
   /// Data: Export, Import, and the Trash.
   static const data = '$settings/data';
@@ -364,6 +366,16 @@ final routerProvider = Provider<GoRouter>((ref) {
                   _over(
                     path: 'notifications',
                     builder: (_, _) => const NotificationSettingsScreen(),
+                    routes: [
+                      _over(
+                        path: 'sound',
+                        builder: (_, _) => const ReminderSoundScreen(),
+                      ),
+                      _over(
+                        path: 'vibration',
+                        builder: (_, _) => const ReminderVibrationScreen(),
+                      ),
+                    ],
                   ),
                   _over(
                     path: 'data',

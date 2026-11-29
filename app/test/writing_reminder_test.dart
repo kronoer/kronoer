@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kronoer/src/app.dart';
+import 'package:kronoer/src/reminder/reminder_channel.dart';
 import 'package:kronoer/src/reminder/reminder_platform.dart';
 import 'package:kronoer/src/reminder/writing_reminder.dart';
 import 'package:kronoer/src/settings/saved_settings.dart';
@@ -23,6 +24,16 @@ class FakeReminderPlatform implements ReminderPlatform {
   ReminderSchedule? scheduled;
   VoidCallback? opened;
 
+  /// The device's notification channels, by ID.
+  final channels = <String, ReminderChannel>{};
+
+  /// Each replacement, in order.
+  final replaced = <(String from, String to, ReminderChannel channel)>[];
+
+  NotificationSounds sounds = const NotificationSounds();
+  final played = <ReminderSound>[];
+  int stopped = 0;
+
   @override
   Future<bool> notificationsAllowed() async => allowed;
 
@@ -34,14 +45,40 @@ class FakeReminderPlatform implements ReminderPlatform {
   }
 
   @override
-  Future<void> schedule(ReminderSchedule schedule) async =>
-      scheduled = schedule;
+  Future<void> schedule(ReminderSchedule schedule) async {
+    scheduled = schedule;
+    channels.putIfAbsent(schedule.channelId, () => schedule.channel);
+  }
 
   @override
   Future<void> cancel() async => scheduled = null;
 
   @override
   Future<void> openNotificationSettings() async => settingsOpened++;
+
+  @override
+  Future<ReminderChannel?> readChannel(String id) async => channels[id];
+
+  @override
+  Future<void> replaceChannel({
+    required String from,
+    required String to,
+    required ReminderChannel channel,
+  }) async {
+    replaced.add((from, to, channel));
+    channels
+      ..remove(from)
+      ..[to] = channel;
+  }
+
+  @override
+  Future<NotificationSounds> notificationSounds() async => sounds;
+
+  @override
+  Future<void> playSound(ReminderSound sound) async => played.add(sound);
+
+  @override
+  Future<void> stopSound() async => stopped++;
 
   @override
   void onOpened(VoidCallback opened) => this.opened = opened;
@@ -279,6 +316,126 @@ void main() {
     });
   });
 
+  group('the channel', () {
+    late FakeReminderPlatform platform;
+
+    ProviderContainer container({
+      SavedReminderChannel channel = const SavedReminderChannel(),
+    }) {
+      final container = ProviderContainer(
+        overrides: [
+          reminderPlatformProvider.overrideWithValue(platform),
+          clockProvider.overrideWithValue(() => DateTime(2026, 11, 29, 9)),
+          savedSettingsProvider.overrideWithValue(
+            SavedSettings(
+              language: LanguageChoice.english,
+              writingReminder: const WritingReminder(on: true),
+              reminderChannel: channel,
+            ),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      return container;
+    }
+
+    setUp(() => platform = FakeReminderPlatform());
+
+    test('IDs count up from the first', () {
+      expect(nextChannelId('writing_reminder'), 'writing_reminder_2');
+      expect(nextChannelId('writing_reminder_2'), 'writing_reminder_3');
+      expect(nextChannelId('writing_reminder_9'), 'writing_reminder_10');
+    });
+
+    test('before the channel exists, a choice is kept and made with', () async {
+      final c = container();
+      final channel = c.read(reminderChannelProvider.notifier);
+
+      await channel.setVibration(ReminderVibration.long);
+
+      expect(platform.replaced, isEmpty);
+      expect(c.read(reminderChannelProvider).vibration, ReminderVibration.long);
+
+      await c.read(writingReminderProvider.notifier).sync();
+      expect(platform.scheduled?.channelId, 'writing_reminder');
+      expect(
+        platform.channels['writing_reminder'],
+        const ReminderChannel(vibration: ReminderVibration.long),
+      );
+    });
+
+    test('a change makes a new channel with the rest copied', () async {
+      const tone = ToneSound(uri: 'content://tones/7', title: 'Vega');
+      platform.channels['writing_reminder'] = const ReminderChannel(
+        sound: tone,
+        vibration: ReminderVibration.off,
+      );
+      final c = container();
+      final channel = c.read(reminderChannelProvider.notifier);
+      await channel.refresh();
+
+      await channel.setHighPriority(true);
+
+      expect(platform.replaced.single, (
+        'writing_reminder',
+        'writing_reminder_2',
+        const ReminderChannel(
+          sound: tone,
+          vibration: ReminderVibration.off,
+          highPriority: true,
+        ),
+      ));
+      expect(channel.id, 'writing_reminder_2');
+      expect(platform.channels.keys, ['writing_reminder_2']);
+
+      await channel.setSound(const SilentSound());
+      expect(platform.replaced.last.$2, 'writing_reminder_3');
+      expect(
+        platform.channels['writing_reminder_3'],
+        const ReminderChannel(
+          sound: SilentSound(),
+          vibration: ReminderVibration.off,
+          highPriority: true,
+        ),
+      );
+    });
+
+    test('a choice the channel already has makes none', () async {
+      platform.channels['writing_reminder'] = const ReminderChannel();
+      final c = container();
+      final channel = c.read(reminderChannelProvider.notifier);
+
+      await channel.setVibration(ReminderVibration.deviceDefault);
+      await channel.setSound(const DeviceDefaultSound());
+
+      expect(platform.replaced, isEmpty);
+      expect(channel.id, 'writing_reminder');
+    });
+
+    test('starts from the saved channel, and reads what Android has', () async {
+      platform.channels['writing_reminder_4'] = const ReminderChannel(
+        vibration: ReminderVibration.custom,
+      );
+      final c = container(
+        channel: const SavedReminderChannel(id: 'writing_reminder_4'),
+      );
+      final channel = c.read(reminderChannelProvider.notifier);
+      await channel.refresh();
+
+      expect(
+        c.read(reminderChannelProvider).vibration,
+        ReminderVibration.custom,
+      );
+
+      // Changed in Android's settings while Kronoer was away.
+      platform.channels['writing_reminder_4'] = const ReminderChannel(
+        sound: SilentSound(),
+      );
+      await channel.refresh();
+      expect(c.read(reminderChannelProvider).sound, const SilentSound());
+    });
+  });
+
   group('Settings', () {
     late InMemoryStore store;
     late FakeReminderPlatform platform;
@@ -419,6 +576,97 @@ void main() {
         findsOneWidget,
       );
       expect(platform.scheduled?.time, const TimeOfDay(hour: 21, minute: 30));
+    });
+
+    group('sound, vibration, and priority', () {
+      testWidgets('show the device defaults, off while the reminder is', (
+        tester,
+      ) async {
+        await openSettings(tester);
+
+        expect(find.text('Device default'), findsOneWidget);
+        expect(find.text('Default'), findsOneWidget);
+        expect(find.text('Shows at the top of the screen'), findsOneWidget);
+        expect(row(tester, 'Sound').enabled, isFalse);
+        expect(row(tester, 'Vibration').enabled, isFalse);
+        expect(row(tester, 'High priority').enabled, isFalse);
+        expect(switchOf(tester, 'High priority').value, isFalse);
+      });
+
+      testWidgets('show what the channel has, a pattern from Android as On', (
+        tester,
+      ) async {
+        platform.channels[writingReminderChannelId] = const ReminderChannel(
+          sound: ToneSound(uri: 'content://tones/3', title: 'Elara'),
+          vibration: ReminderVibration.custom,
+          highPriority: true,
+        );
+        await openSettings(tester, reminder: const WritingReminder(on: true));
+
+        expect(find.text('Elara'), findsOneWidget);
+        expect(find.text('On'), findsOneWidget);
+        expect(switchOf(tester, 'High priority').value, isTrue);
+      });
+
+      testWidgets('a vibration picked makes a new channel', (tester) async {
+        platform.channels[writingReminderChannelId] = const ReminderChannel();
+        await openSettings(tester, reminder: const WritingReminder(on: true));
+
+        await tapAndSettle(tester, find.text('Vibration'));
+        expect(find.byType(ReminderVibrationScreen), findsOneWidget);
+        expect(find.text("The device's pattern"), findsOneWidget);
+        expect(find.text('Off'), findsOneWidget);
+
+        await tapAndSettle(tester, find.text('Short'));
+        expect(platform.replaced.single.$2, 'writing_reminder_2');
+        expect(platform.replaced.single.$3.vibration, ReminderVibration.short);
+
+        await tapAndSettle(tester, find.byType(BackButton));
+        expect(find.text('Short'), findsOneWidget);
+      });
+
+      testWidgets('High priority switches the channel', (tester) async {
+        platform.channels[writingReminderChannelId] = const ReminderChannel();
+        await openSettings(tester, reminder: const WritingReminder(on: true));
+
+        await tapAndSettle(tester, find.text('High priority'));
+
+        expect(switchOf(tester, 'High priority').value, isTrue);
+        expect(platform.replaced.single.$3.highPriority, isTrue);
+      });
+
+      testWidgets('the sound picker plays each pick and keeps the last', (
+        tester,
+      ) async {
+        const vega = ToneSound(uri: 'content://tones/7', title: 'Vega');
+        platform
+          ..channels[writingReminderChannelId] = const ReminderChannel()
+          ..sounds = const NotificationSounds(
+            defaultTitle: 'Argon',
+            tones: [
+              ToneSound(uri: 'content://tones/1', title: 'Argon'),
+              vega,
+            ],
+          );
+        await openSettings(tester, reminder: const WritingReminder(on: true));
+
+        await tapAndSettle(tester, find.text('Sound'));
+        expect(find.byType(ReminderSoundScreen), findsOneWidget);
+        expect(find.text('Device default'), findsOneWidget);
+        expect(find.text('Silent'), findsOneWidget);
+        // Under the device default, and as a sound of its own.
+        expect(find.text('Argon'), findsNWidgets(2));
+
+        await tapAndSettle(tester, find.text('Silent'));
+        await tapAndSettle(tester, find.text('Vega'));
+        expect(platform.played, [const SilentSound(), vega]);
+        expect(platform.replaced, isEmpty);
+
+        await tapAndSettle(tester, find.byType(BackButton));
+        expect(platform.stopped, greaterThan(0));
+        expect(platform.replaced.single.$3.sound, vega);
+        expect(find.text('Vega'), findsOneWidget);
+      });
     });
   });
 }

@@ -7,6 +7,7 @@ What changes in each release of Kronoer, for the people who use it. The format f
 ### Added
 
 - The Data page in Settings opens with Storage: how much Kronoer keeps on this phone, split into photos, writing, and what waits in the Trash.
+- The writing reminder has its own sound, vibration, and High priority in Notifications. Sound lists the phone's notification sounds and plays the one you pick; Vibration offers Default, Short, Long, and Off. They always show what Android has, so a change in Android's settings shows in Kronoer too.
 
 ### Changed
 

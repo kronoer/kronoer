@@ -281,7 +281,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsNotifications => 'Notifikasi';
 
   @override
-  String get settingsNotificationsHint => 'Pengingat menulis, jam';
+  String get settingsNotificationsHint => 'Pengingat menulis, jam, nada, getar';
 
   @override
   String get writingReminder => 'Pengingat menulis';
@@ -309,6 +309,42 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get skipIfWrittenHint =>
       'Tidak muncul di hari kamu sudah menulis Entry';
+
+  @override
+  String get reminderSound => 'Nada';
+
+  @override
+  String get reminderVibration => 'Getar';
+
+  @override
+  String get reminderHighPriority => 'Prioritas tinggi';
+
+  @override
+  String get reminderHighPriorityHint => 'Muncul di bagian atas layar';
+
+  @override
+  String get soundDeviceDefault => 'Bawaan perangkat';
+
+  @override
+  String get soundSilent => 'Senyap';
+
+  @override
+  String get vibrationDefault => 'Bawaan';
+
+  @override
+  String get vibrationDefaultHint => 'Pola getar perangkat';
+
+  @override
+  String get vibrationShort => 'Pendek';
+
+  @override
+  String get vibrationLong => 'Panjang';
+
+  @override
+  String get vibrationOff => 'Mati';
+
+  @override
+  String get vibrationOn => 'Aktif';
 
   @override
   String get notificationsBlocked =>
