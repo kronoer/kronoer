@@ -4,6 +4,10 @@ What changes in each release of Kronoer, for the people who use it. The format f
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-29
+
+Save what you find in other apps into Kronoer, with a card for its link, and a Settings that is easier to find your way in.
+
 ### Added
 
 - The Data page in Settings opens with Storage: how much Kronoer keeps on this phone, split into photos, writing, and what waits in the Trash.
@@ -49,5 +53,6 @@ First Preview: Kronoer as a trial app, before it comes to the Play Store.
 - Export of everything into an Archive, and Import of an Archive.
 - Once a day, Kronoer Preview asks GitHub whether a newer Preview is out, and offers to download it. It can be turned off in Settings.
 
-[Unreleased]: https://github.com/kronoer/kronoer/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/kronoer/kronoer/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/kronoer/kronoer/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/kronoer/kronoer/releases/tag/v0.1.0
