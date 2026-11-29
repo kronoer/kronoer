@@ -372,7 +372,10 @@ void main() {
 
       expect(find.text('No Books yet'), findsOneWidget);
       expect(
-        find.text('Create your first Book, then start writing.'),
+        find.text(
+          'Create your first Book. Write in it, or share links and photos '
+          'from other apps.',
+        ),
         findsOneWidget,
       );
       expect(

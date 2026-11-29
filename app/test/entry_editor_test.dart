@@ -114,7 +114,7 @@ void main() {
       await pumpApp(tester, started: false);
       expect(find.byType(WelcomeScreen), findsOneWidget);
 
-      await tapAndSettle(tester, find.text('Let\'s start writing'));
+      await tapAndSettle(tester, find.text("Let's begin"));
 
       final books = await store.watchBooks().first;
       expect(books.map((b) => b.name), ['My Book']);
@@ -136,7 +136,7 @@ void main() {
       tester.platformDispatcher.localesTestValue = [const Locale('id')];
       await tester.pumpAndSettle();
 
-      await tapAndSettle(tester, find.text('Yuk, mulai cerita'));
+      await tapAndSettle(tester, find.text('Yuk, mulai'));
 
       final books = await store.watchBooks().first;
       expect(books.single.name, 'Buku Saya');
@@ -144,14 +144,14 @@ void main() {
 
     testWidgets('the editor has no "Terenkripsi" label', (tester) async {
       await pumpApp(tester, started: false);
-      await tapAndSettle(tester, find.text('Let\'s start writing'));
+      await tapAndSettle(tester, find.text("Let's begin"));
 
       expect(find.textContaining('enkripsi'), findsNothing);
     });
 
     testWidgets('the first Entry is saved as it is typed', (tester) async {
       await pumpApp(tester, started: false);
-      await tapAndSettle(tester, find.text('Let\'s start writing'));
+      await tapAndSettle(tester, find.text("Let's begin"));
 
       await type(tester, 'Hari pertama.');
 

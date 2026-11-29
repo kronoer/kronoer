@@ -12,16 +12,14 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get welcomeTitle => 'Your secret place to tell your stories';
-
-  @override
-  String get welcomeMessage => 'No account, no password.';
+  String get welcomeTitle =>
+      'A private place to write things down and keep what you find';
 
   @override
   String get welcomeEncrypted => 'Every Entry is encrypted on this device';
 
   @override
-  String get welcomeStart => 'Let\'s start writing';
+  String get welcomeStart => 'Let\'s begin';
 
   @override
   String get welcomeHaveArchive => 'Have an archive?';
@@ -753,7 +751,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bookListEmptyMessage =>
-      'Create your first Book, then start writing.';
+      'Create your first Book. Write in it, or share links and photos from other apps.';
 
   @override
   String get yesterday => 'Yesterday';

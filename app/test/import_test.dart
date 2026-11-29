@@ -470,7 +470,7 @@ void main() {
       expect(started(), isFalse);
 
       // Welcome works as before.
-      await tester.tap(find.text('Let\'s start writing'));
+      await tester.tap(find.text("Let's begin"));
       await tester.pumpAndSettle();
       expect(started(), isTrue);
       expect(await tester.runAsync(() => store.watchBooks().first), [

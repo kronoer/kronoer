@@ -12,16 +12,14 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
-  String get welcomeTitle => 'Ruang rahasiamu untuk bercerita';
-
-  @override
-  String get welcomeMessage => 'Tanpa akun, tanpa password.';
+  String get welcomeTitle =>
+      'Tempat pribadi untuk menulis dan menyimpan yang kamu temukan';
 
   @override
   String get welcomeEncrypted => 'Setiap Entry terenkripsi di perangkat ini';
 
   @override
-  String get welcomeStart => 'Yuk, mulai cerita';
+  String get welcomeStart => 'Yuk, mulai';
 
   @override
   String get welcomeHaveArchive => 'Punya arsip?';
@@ -702,7 +700,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get bookListEmptyMessage =>
-      'Bikin Book pertamamu, lalu mulai bercerita.';
+      'Bikin Book pertamamu. Tulis di sana, atau bagikan tautan dan foto dari aplikasi lain.';
 
   @override
   String get yesterday => 'Kemarin';

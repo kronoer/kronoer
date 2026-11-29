@@ -116,7 +116,7 @@ void main() {
     await launch(tester);
     await settle(tester);
 
-    await tapAndSettle(tester, find.text('Let\'s start writing'));
+    await tapAndSettle(tester, find.text("Let's begin"));
     expect(
       await tester.runAsync(() => preferences.getBool('has_started')),
       isTrue,
@@ -140,7 +140,7 @@ void main() {
     onDevice(tester, const Locale('en'));
     await launch(tester);
     await settle(tester);
-    await tapAndSettle(tester, find.text('Let\'s start writing'));
+    await tapAndSettle(tester, find.text("Let's begin"));
 
     final books = (await tester.runAsync(store.store.listBooks))!;
     for (final book in books) {

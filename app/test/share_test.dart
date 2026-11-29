@@ -424,7 +424,7 @@ void main() {
       ) async {
         await pumpShare(tester, _Share(), started: false);
 
-        await tapAndSettle(tester, find.text("Let's start writing"));
+        await tapAndSettle(tester, find.text("Let's begin"));
 
         expect(find.byType(SaveToScreen), findsOneWidget);
         expect(rowTitles(tester), ['New Book', 'My Book']);

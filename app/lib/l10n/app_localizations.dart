@@ -102,14 +102,8 @@ abstract class AppLocalizations {
   /// Welcome, the line under the wordmark.
   ///
   /// In en, this message translates to:
-  /// **'Your secret place to tell your stories'**
+  /// **'A private place to write things down and keep what you find'**
   String get welcomeTitle;
-
-  /// Welcome, under the title.
-  ///
-  /// In en, this message translates to:
-  /// **'No account, no password.'**
-  String get welcomeMessage;
 
   /// Welcome, next to a lock above the start button.
   ///
@@ -120,7 +114,7 @@ abstract class AppLocalizations {
   /// Button on Welcome that creates the first Book and opens the editor.
   ///
   /// In en, this message translates to:
-  /// **'Let\'s start writing'**
+  /// **'Let\'s begin'**
   String get welcomeStart;
 
   /// Welcome, under the start button, before the link welcomeImport: for someone who exported their Books on another phone.
@@ -1193,7 +1187,7 @@ abstract class AppLocalizations {
   /// Empty Book list, message under the title.
   ///
   /// In en, this message translates to:
-  /// **'Create your first Book, then start writing.'**
+  /// **'Create your first Book. Write in it, or share links and photos from other apps.'**
   String get bookListEmptyMessage;
 
   /// Activity time on a Book card when it was yesterday.

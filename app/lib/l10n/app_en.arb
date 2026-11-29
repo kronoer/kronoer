@@ -1,18 +1,14 @@
 {
     "@@locale": "en",
-    "welcomeTitle": "Your secret place to tell your stories",
+    "welcomeTitle": "A private place to write things down and keep what you find",
     "@welcomeTitle": {
         "description": "Welcome, the line under the wordmark."
-    },
-    "welcomeMessage": "No account, no password.",
-    "@welcomeMessage": {
-        "description": "Welcome, under the title."
     },
     "welcomeEncrypted": "Every Entry is encrypted on this device",
     "@welcomeEncrypted": {
         "description": "Welcome, next to a lock above the start button."
     },
-    "welcomeStart": "Let's start writing",
+    "welcomeStart": "Let's begin",
     "@welcomeStart": {
         "description": "Button on Welcome that creates the first Book and opens the editor."
     },
@@ -926,7 +922,7 @@
     "@bookListEmptyTitle": {
         "description": "Empty Book list, title."
     },
-    "bookListEmptyMessage": "Create your first Book, then start writing.",
+    "bookListEmptyMessage": "Create your first Book. Write in it, or share links and photos from other apps.",
     "@bookListEmptyMessage": {
         "description": "Empty Book list, message under the title."
     },

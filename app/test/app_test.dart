@@ -62,10 +62,12 @@ void main() {
 
       await _pumpApp(tester);
       expect(
-        find.text('Your secret place to tell your stories'),
+        find.text(
+          'A private place to write things down and keep what you find',
+        ),
         findsOneWidget,
       );
-      expect(find.text("Let's start writing"), findsOneWidget);
+      expect(find.text("Let's begin"), findsOneWidget);
       expect(find.text('Have an archive?'), findsOneWidget);
       expect(find.text('Import'), findsOneWidget);
     });
@@ -76,11 +78,12 @@ void main() {
 
       await _pumpApp(tester);
       expect(
-        find.text('Your secret place to tell your stories'),
+        find.text(
+          'A private place to write things down and keep what you find',
+        ),
         findsOneWidget,
       );
-      expect(find.text('No account, no password.'), findsOneWidget);
-      expect(find.text('Let\'s start writing'), findsOneWidget);
+      expect(find.text("Let's begin"), findsOneWidget);
       expect(find.text('Have an archive?'), findsOneWidget);
       expect(find.text('Import'), findsOneWidget);
     });

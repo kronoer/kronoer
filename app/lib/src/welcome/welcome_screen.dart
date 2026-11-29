@@ -11,7 +11,7 @@ import 'package:kronoer/src/welcome/has_started.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vector_graphics/vector_graphics.dart';
 
-/// First launch: "Let's start writing" creates the first Book and opens the
+/// First launch: "Let's begin" creates the first Book and opens the
 /// editor for its first Entry. "Have an archive? Import" opens the Import page
 /// instead, for someone moving to a new phone.
 class WelcomeScreen extends ConsumerStatefulWidget {
@@ -21,7 +21,7 @@ class WelcomeScreen extends ConsumerStatefulWidget {
     super.key,
   });
 
-  /// Where "Let's start writing" goes, given the first Book's ID.
+  /// Where "Let's begin" goes, given the first Book's ID.
   final String Function(String bookId) next;
 
   /// Whether "Have an archive? Import" shows; not in a share from another
@@ -83,20 +83,9 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                           ),
                         ),
                         const Wordmark(height: 60),
-                        Column(
-                          spacing: Space.s,
-                          children: [
-                            CenteredText(
-                              l10n.welcomeTitle,
-                              style: theme.textTheme.titleLarge,
-                            ),
-                            CenteredText(
-                              l10n.welcomeMessage,
-                              style: theme.textTheme.bodyLarge?.copyWith(
-                                color: muted,
-                              ),
-                            ),
-                          ],
+                        CenteredText(
+                          l10n.welcomeTitle,
+                          style: theme.textTheme.titleLarge,
                         ),
                       ],
                     ),
