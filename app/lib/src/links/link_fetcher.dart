@@ -174,7 +174,12 @@ class SafeLinkFetcher implements LinkFetcher {
         type.mimeType != 'application/xhtml+xml') {
       return null;
     }
-    final bytes = await _read(response, maxPageBytes, truncate: true);
+    final bytes = await _read(
+      response,
+      maxPageBytes,
+      truncate: true,
+      untilHeadEnds: true,
+    );
     return readPage(from, _decode(bytes!, type?.charset));
   }
 
@@ -194,14 +199,20 @@ class SafeLinkFetcher implements LinkFetcher {
   }
 
   /// Up to [max] bytes of [response]. With more, the first [max] when
-  /// [truncate], and null otherwise.
+  /// [truncate], and null otherwise. With [untilHeadEnds], reading stops at
+  /// the chunk where the page's `</head>` is: the title and the meta tags
+  /// are all before it, and a long page would otherwise use up the time.
   static Future<Uint8List?> _read(
     HttpClientResponse response,
     int max, {
     required bool truncate,
+    bool untilHeadEnds = false,
   }) async {
     if (!truncate && response.contentLength > max) return null;
     final bytes = BytesBuilder(copy: false);
+    // The end of the text read so far, so a `</head` split between two
+    // chunks is still found.
+    var carry = '';
     await for (final chunk in response) {
       final room = max - bytes.length;
       if (chunk.length > room) {
@@ -210,6 +221,11 @@ class SafeLinkFetcher implements LinkFetcher {
         break;
       }
       bytes.add(chunk);
+      if (untilHeadEnds) {
+        final text = carry + latin1.decode(chunk).toLowerCase();
+        if (text.contains('</head')) break;
+        carry = text.substring(text.length < 5 ? 0 : text.length - 5);
+      }
     }
     return bytes.takeBytes();
   }

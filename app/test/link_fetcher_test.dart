@@ -249,6 +249,28 @@ void main() {
       expect(watch.elapsed, lessThan(const Duration(seconds: 2)));
     });
 
+    test('stops reading a long page once its head ends', () async {
+      site.routes['/panjang'] = (response) async {
+        // Each write goes out on its own, as a long page does.
+        response.bufferOutput = false;
+        response.headers.contentType = ContentType.html;
+        response.write('<html><head><title>Panjang</title></he');
+        await response.flush();
+        response.write('ad><body>');
+        await response.flush();
+        // The rest of the page comes slower than the fetcher's time.
+        await Future<void>.delayed(const Duration(seconds: 2));
+        response.write('</body></html>');
+      };
+      final watch = Stopwatch()..start();
+
+      final card = await _fetcher(timeout: const Duration(milliseconds: 500))
+          .fetch(site.url('/panjang'));
+
+      expect(card?.title, 'Panjang');
+      expect(watch.elapsed, lessThan(const Duration(seconds: 2)));
+    });
+
     test('reads no more of a page than its limit', () async {
       site.html('/awal', '<title>Awal</title>${' ' * 2000}');
       site.html('/akhir', '${' ' * 2000}<title>Akhir</title>');
