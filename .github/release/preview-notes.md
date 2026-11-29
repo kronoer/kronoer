@@ -7,7 +7,7 @@ Kronoer Preview {{VERSION}} lets you try Kronoer before it is on the Play Store.
 ## Before you install
 
 - **It is not the app from the Play Store.** Kronoer Preview is a separate app (`app.kronoer.preview`) that sits next to Kronoer from the Play Store, and it never updates into it.
-- **Export is your only backup.** Nothing you write leaves your phone. If you uninstall the Preview, reset your phone, or lose it, what you wrote is gone unless you exported it. Export often, from Settings.
+- **Export is your only backup.** Nothing you write goes to a Kronoer server; Link previews ask the linked site itself for its title and picture. If you uninstall the Preview, reset your phone, or lose it, what you wrote is gone unless you exported it. Export often, from Settings.
 - **Moving to Kronoer from the Play Store.** When Kronoer is on the Play Store, export from the Preview and import the Archive into Kronoer. Kronoer imports an Archive from any Preview. Nothing else moves over: not the Preview's own storage, and not its settings.
 - **The cryptography has not been reviewed by experts.** Read the [warning in the README](https://github.com/kronoer/kronoer#readme) before you trust it with anything whose exposure would harm you.
 

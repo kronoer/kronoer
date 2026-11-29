@@ -30,7 +30,7 @@
 
 ## Features
 
-Available features run on Android. For now, it's fully offline.
+Available features run on Android. It works offline: only Link previews and Kronoer Preview's check for a new version go online, and both can be turned off in Settings.
 
 | Feature                  | What it does                                                                      | Status        |
 | ------------------------ | --------------------------------------------------------------------------------- | ------------- |
@@ -48,8 +48,8 @@ Available features run on Android. For now, it's fully offline.
 | **App lock**             | Lock the app with your phone's own lock: fingerprint, face, or PIN.               | ✅ Available   |
 | **Locked Books**         | Hide Books from the rest of the app; pull the Book list down to open them.        | ✅ Available   |
 | **Export and import**    | Save everything you wrote as an archive.                                          | ✅ Available   |
-| **Save from other apps** | Share links, text, or pictures to Kronoer from any app.                           | 🔜 Coming in v0.2 |
-| **Link cards**           | Saved links from YouTube, TikTok, X, news sites, etc. keep their title, picture, and source. | 🔜 Coming in v0.2 |
+| **Save from other apps** | Share links, text, or pictures to Kronoer from any app.                           | ✅ Available   |
+| **Link cards**           | The first link in an Entry gets a card with the page's title, site, and picture.  | ✅ Available   |
 | **Account and sync**     | Keep your Books on all your devices, end-to-end encrypted.                        | 🔜 Coming soon |
 | **Shared Books**         | Write together with family and friends.                                           | 🔜 Coming soon |
 
@@ -230,7 +230,7 @@ The cryptography is implemented in Rust in `core/` using standard primitives:
 
 Full details about cryptography are in [docs/ARCHITECTURE.md § Cryptography](docs/ARCHITECTURE.md) and the format specification in `spec/`.
 
-Kronoer does not collect personal data. No account is needed to use the app. The check for a new Preview version sends only your IP address and the app's version; it can be turned off in Settings.
+Kronoer does not collect personal data. No account is needed to use the app. The check for a new Preview version sends only your IP address and the app's version; it can be turned off in Settings. Link previews ask the linked site itself for the page's title and picture, with no Kronoer server in between and nothing else you wrote; they can be turned off in Settings > Security & privacy.
 
 > [!WARNING]
 > **The cryptography has not been reviewed by experts.** Kronoer's encryption design and its implementation were made without a cryptographer and have had no independent audit. They use standard primitives, but how those are put together may have flaws. Until it is reviewed, do not rely on Kronoer to protect anything whose exposure would harm you. Reviews are welcome: see [SECURITY.md](SECURITY.md).
