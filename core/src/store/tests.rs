@@ -27,6 +27,7 @@ fn draft(book_id: Id, date_text: &str, text: &str) -> EntryDraft {
         date: date(date_text),
         text: text.to_owned(),
         images: Vec::new(),
+        link: None,
     }
 }
 
@@ -3782,4 +3783,272 @@ fn storage_use_counts_locked_books_like_any_other() {
     assert_eq!(used.photos, image_bytes(&store, entry.image_ids[0]));
     assert_eq!(used.trash, 0);
     assert_eq!(used.writing, database_bytes(&dir));
+}
+
+fn link_card(title: &str, site: &str, picture: Option<Vec<u8>>) -> Link {
+    Link::Card(crate::LinkCard {
+        url: "https://example.com/resep/sambal-matah".to_owned(),
+        title: title.to_owned(),
+        site: site.to_owned(),
+        picture,
+    })
+}
+
+fn draft_with_link(book_id: Id, text: &str, link: Link) -> EntryDraft {
+    EntryDraft {
+        link: Some(link),
+        ..draft(book_id, "2026-11-29T16:40:00+07:00", text)
+    }
+}
+
+#[test]
+fn link_cards_round_trip_and_stay_out_of_lists() {
+    let dir = TempDir::new().unwrap();
+    let store = open(&dir);
+    let book = store.create_book("Dapur").unwrap();
+    let card = link_card("Sambal Matah", "Dapur Nusantara", Some(jpeg(12, 8)));
+    let saved = store
+        .save_entry(draft_with_link(book.id, "Resep", card.clone()))
+        .unwrap();
+
+    assert_eq!(saved.link.as_ref(), Some(&card));
+    assert_eq!(store.get_entry(saved.id).unwrap().link, Some(card));
+    let listed = store
+        .list_entries(book.id, EntryOrder::NewestFirst, None, 10)
+        .unwrap();
+    assert_eq!(listed[0].link, None);
+
+    let removed = Link::Removed {
+        url: "https://example.com/resep/sambal-matah".to_owned(),
+    };
+    store
+        .save_entry(EntryDraft {
+            id: Some(saved.id),
+            ..draft_with_link(book.id, "Resep", removed.clone())
+        })
+        .unwrap();
+    drop(store);
+    let store = open(&dir);
+    store.rebuild_index().unwrap();
+    assert_eq!(store.get_entry(saved.id).unwrap().link, Some(removed));
+}
+
+#[test]
+fn a_link_card_without_a_title_is_not_saved() {
+    let dir = TempDir::new().unwrap();
+    let store = open(&dir);
+    let book = store.create_book("Dapur").unwrap();
+
+    assert!(
+        store
+            .save_entry(draft_with_link(book.id, "Resep", link_card("", "", None)))
+            .is_err()
+    );
+    assert_eq!(count(&store, "entry"), 0);
+}
+
+#[test]
+fn search_finds_an_entry_by_its_link_cards_title_and_site() {
+    let dir = TempDir::new().unwrap();
+    let store = open(&dir);
+    let book = store.create_book("Dapur").unwrap();
+    let saved = store
+        .save_entry(draft_with_link(
+            book.id,
+            "Resep dari Bu Ketut",
+            link_card("Sambal Matah Khas Bali", "Dapur Nusantara", None),
+        ))
+        .unwrap();
+
+    assert_eq!(search_texts(&store, "matah"), ["Resep dari Bu Ketut"]);
+    assert_eq!(
+        search_texts(&store, "nusantara ketut"),
+        ["Resep dari Bu Ketut"]
+    );
+    store.rebuild_index().unwrap();
+    assert_eq!(search_texts(&store, "bali"), ["Resep dari Bu Ketut"]);
+
+    // A removed card is no longer searched.
+    store
+        .save_entry(EntryDraft {
+            id: Some(saved.id),
+            ..draft_with_link(
+                book.id,
+                "Resep dari Bu Ketut",
+                Link::Removed {
+                    url: "https://example.com/resep/sambal-matah".to_owned(),
+                },
+            )
+        })
+        .unwrap();
+    assert!(search_texts(&store, "matah").is_empty());
+    assert_eq!(search_texts(&store, "ketut"), ["Resep dari Bu Ketut"]);
+}
+
+#[test]
+fn a_link_card_moves_and_goes_to_the_trash_with_its_entry() {
+    let dir = TempDir::new().unwrap();
+    let store = open(&dir);
+    let kitchen = store.create_book("Dapur").unwrap();
+    let other = store.create_book("Lain").unwrap();
+    let card = link_card("Sambal Matah", "Dapur Nusantara", Some(jpeg(12, 8)));
+    let saved = store
+        .save_entry(draft_with_link(kitchen.id, "Resep", card.clone()))
+        .unwrap();
+
+    store.move_entries(&[saved.id], other.id).unwrap();
+    assert_eq!(store.get_entry(saved.id).unwrap().link, Some(card.clone()));
+    store.trash_entries(&[saved.id]).unwrap();
+    assert!(search_texts(&store, "matah").is_empty());
+    store.restore(&[], &[saved.id], None).unwrap();
+    assert_eq!(store.get_entry(saved.id).unwrap().link, Some(card));
+    assert_eq!(search_texts(&store, "matah"), ["Resep"]);
+}
+
+#[test]
+fn exports_and_imports_link_cards_with_their_pictures() {
+    let from = TempDir::new().unwrap();
+    let source = open(&from);
+    let book = source.create_book("Dapur").unwrap();
+    let with_picture = source
+        .save_entry(draft_with_link(
+            book.id,
+            "Resep",
+            link_card(
+                "Sambal Matah",
+                "Dapur Nusantara",
+                Some(jpeg_with_metadata(60, 40)),
+            ),
+        ))
+        .unwrap();
+    let removed = Link::Removed {
+        url: "https://example.com/artikel".to_owned(),
+    };
+    let without = source
+        .save_entry(draft_with_link(book.id, "Nanti dibaca", removed.clone()))
+        .unwrap();
+    let plain = source
+        .save_entry(draft(book.id, "2026-11-28T08:00:00+07:00", "Tanpa tautan"))
+        .unwrap();
+    let archive = export(&source);
+
+    let (json, files) = read_archive(&archive);
+    let entry_json = |id: Id| {
+        json["entries"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|entry| entry["id"] == id.to_hex())
+            .unwrap()
+            .clone()
+    };
+    assert_eq!(
+        entry_json(with_picture.id)["link"],
+        serde_json::json!({
+            "url": "https://example.com/resep/sambal-matah",
+            "card": {"title": "Sambal Matah", "site": "Dapur Nusantara", "picture": true},
+        })
+    );
+    assert_eq!(
+        entry_json(without.id)["link"],
+        serde_json::json!({"url": "https://example.com/artikel", "card": null})
+    );
+    assert!(entry_json(plain.id).get("link").is_none());
+    let picture_file = format!("link-pictures/{}.jpg", with_picture.id.to_hex());
+    assert!(files.iter().any(|(name, _)| *name == picture_file));
+
+    let dir = TempDir::new().unwrap();
+    let store = open_other(&dir);
+    import(&store, &archive).unwrap();
+    let Some(Link::Card(card)) = store.get_entry(with_picture.id).unwrap().link else {
+        panic!("the Link card was not imported");
+    };
+    assert_eq!(card.title, "Sambal Matah");
+    let picture = card.picture.unwrap();
+    assert!(!picture.windows(4).any(|w| w == b"Exif"));
+    assert_eq!(store.get_entry(without.id).unwrap().link, Some(removed));
+    assert_eq!(store.get_entry(plain.id).unwrap().link, None);
+    assert_eq!(search_texts(&store, "nusantara"), ["Resep"]);
+}
+
+#[test]
+fn imports_a_link_card_whose_picture_has_no_file_without_a_picture() {
+    let (mut json, files) = small_archive();
+    json["entries"][0]["link"] = serde_json::json!({
+        "url": "https://example.com/",
+        "card": {"title": "Contoh", "site": "example.com", "picture": true},
+    });
+    let id = Id::from_hex(json["entries"][0]["id"].as_str().unwrap()).unwrap();
+    let dir = TempDir::new().unwrap();
+    let store = open(&dir);
+    import(&store, &zip_of(&json, &files)).unwrap();
+
+    let Some(Link::Card(card)) = store.get_entry(id).unwrap().link else {
+        panic!("the Link card was not imported");
+    };
+    assert_eq!(card.picture, None);
+}
+
+#[test]
+fn refuses_an_archive_with_a_link_card_without_a_title_or_with_a_bad_picture() {
+    let (mut json, files) = small_archive();
+    json["entries"][0]["link"] = serde_json::json!({
+        "url": "https://example.com/",
+        "card": {"title": "", "site": "", "picture": false},
+    });
+    assert!(matches!(
+        refused(&zip_of(&json, &files)),
+        StoreError::ArchiveDamaged(_)
+    ));
+
+    let (mut json, mut files) = small_archive();
+    json["entries"][0]["link"] = serde_json::json!({
+        "url": "https://example.com/",
+        "card": {"title": "Contoh", "site": "", "picture": true},
+    });
+    let id = json["entries"][0]["id"].as_str().unwrap().to_owned();
+    files.push((format!("link-pictures/{id}.jpg"), b"not a jpeg".to_vec()));
+    assert!(matches!(
+        refused(&zip_of(&json, &files)),
+        StoreError::ArchiveImage(_)
+    ));
+}
+
+#[test]
+fn the_search_index_of_an_older_schema_moves_to_the_new_one() {
+    let dir = TempDir::new().unwrap();
+    let store = open(&dir);
+    let book = store.create_book("Kebun").unwrap();
+    store
+        .save_entry(draft(
+            book.id,
+            "2026-11-17T08:00:00+07:00",
+            "Tomat mulai merah",
+        ))
+        .unwrap();
+    // The search index as schema version 1 had it.
+    lock(&store.inner)
+        .conn
+        .execute_batch(
+            "CREATE VIRTUAL TABLE old_search USING fts5 (
+                 text, tokenize = 'unicode61 remove_diacritics 2', prefix = '2 3');
+             INSERT INTO old_search (rowid, text) SELECT rowid, text FROM entry_search;
+             DROP TABLE entry_search;
+             ALTER TABLE old_search RENAME TO entry_search;
+             PRAGMA user_version = 1;",
+        )
+        .unwrap();
+    drop(store);
+
+    let store = open(&dir);
+    assert_eq!(search_texts(&store, "tomat"), ["Tomat mulai merah"]);
+    assert_eq!(entry_texts(&store, book.id), ["Tomat mulai merah"]);
+    store
+        .save_entry(draft_with_link(
+            book.id,
+            "Bibit",
+            link_card("Benih Tomat", "Toko Kebun", None),
+        ))
+        .unwrap();
+    assert_eq!(search_texts(&store, "benih"), ["Bibit"]);
 }

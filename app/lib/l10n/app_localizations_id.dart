@@ -63,10 +63,27 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get settingsSecurity => 'Keamanan';
+  String get settingsSecurity => 'Keamanan & privasi';
 
   @override
-  String get settingsSecurityHint => 'Kunci aplikasi, kunci lagi';
+  String get settingsSecurityHint =>
+      'Kunci aplikasi, kunci lagi, pratinjau tautan';
+
+  @override
+  String get linkPreviews => 'Pratinjau tautan';
+
+  @override
+  String get linkPreviewsHint =>
+      'Judul dan gambar dari tautan pertama, diambil langsung oleh ponsel';
+
+  @override
+  String get removeLinkCard => 'Hapus pratinjau tautan';
+
+  @override
+  String get openLinkCardHint => 'Buka di browser';
+
+  @override
+  String get linkNoBrowser => 'Tidak ada browser untuk membuka tautan';
 
   @override
   String get appLock => 'Kunci aplikasi';

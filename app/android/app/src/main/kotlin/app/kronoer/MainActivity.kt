@@ -172,10 +172,13 @@ open class MainActivity : FlutterFragmentActivity() {
         askingToNotify = null
     }
 
-    /** Opens an https [url] in the browser. Returns false when there is no browser. */
+    /**
+     * Opens an https or http [url] in the browser, as a Link card does. Returns false when there
+     * is no browser.
+     */
     private fun openInBrowser(url: String): Boolean {
         val uri = Uri.parse(url)
-        if (uri.scheme != "https") return false
+        if (uri.scheme?.lowercase() !in setOf("https", "http")) return false
         return try {
             startActivity(Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE))
             true

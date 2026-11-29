@@ -21,7 +21,7 @@ use serde::Deserialize;
 use zip::ZipArchive;
 use zip::result::ZipError;
 
-use super::export::parse_utc_time;
+use super::export::{link_picture_name, parse_utc_time};
 use super::files::ImageFiles;
 use super::{
     ARCHIVE_DATA_FILE, ARCHIVE_FORMAT, ARCHIVE_FORMAT_VERSION, Change, Inner, Result, Store,
@@ -29,8 +29,8 @@ use super::{
     open_stored_book_record, store_book_lock, store_star,
 };
 use crate::{
-    BookKey, BookRecord, Entry, EntryDate, Id, ImageRef, LockRecord, SealedImage, StarRecord,
-    seal_book_record, seal_entry, seal_image, wrap_book_key,
+    BookKey, BookRecord, Entry, EntryDate, Id, ImageRef, Link, LinkCard, LockRecord, SealedImage,
+    StarRecord, seal_book_record, seal_entry, seal_image, wrap_book_key,
 };
 
 /// The longest side an Image in an Archive may have, in pixels: the most Kronoer stores.
@@ -165,6 +165,22 @@ struct RawEntry {
     image_ids: Vec<String>,
     created_at: String,
     updated_at: String,
+    /// Absent from Archives written before Link cards, and for an Entry without one.
+    #[serde(default)]
+    link: Option<RawLink>,
+}
+
+#[derive(Deserialize)]
+struct RawLink {
+    url: String,
+    card: Option<RawLinkCard>,
+}
+
+#[derive(Deserialize)]
+struct RawLinkCard {
+    title: String,
+    site: String,
+    picture: bool,
 }
 
 /// An Archive that passed every check.
@@ -192,6 +208,17 @@ struct ArchivedEntry {
     images: Vec<Id>,
     created_at: i64,
     updated_at: i64,
+    /// Its link, a Link card without its picture yet.
+    link: Option<Link>,
+    /// Whether the Link card has a picture in the Archive.
+    link_picture: bool,
+}
+
+/// A new Entry of the Archive, ready to add: its Images in their files, and its Link card with
+/// its picture.
+struct PreparedEntry {
+    images: Vec<ImageRef>,
+    link: Option<Link>,
 }
 
 /// What this device has of one Book of the Archive.
@@ -305,18 +332,25 @@ impl Store {
                 covers.insert(book.id, self.add_image(&mut zip, cover, &mut written)?);
             }
         }
-        let mut images: Vec<Option<Vec<ImageRef>>> = Vec::with_capacity(archive.entries.len());
+        let mut prepared = Vec::with_capacity(archive.entries.len());
         for (entry, fate) in archive.entries.iter().zip(&plan.entries) {
             if *fate != Fate::Add {
-                images.push(None);
+                prepared.push(None);
                 continue;
             }
-            let refs = entry
+            let link = match &entry.link {
+                Some(Link::Card(card)) if entry.link_picture => Some(Link::Card(LinkCard {
+                    picture: read_link_picture(&mut zip, entry.id)?,
+                    ..card.clone()
+                })),
+                link => link.clone(),
+            };
+            let images = entry
                 .images
                 .iter()
                 .map(|&id| self.add_image(&mut zip, id, &mut written))
                 .collect::<Result<Vec<_>>>()?;
-            images.push(Some(refs));
+            prepared.push(Some(PreparedEntry { images, link }));
             done += 1;
             adding(done)?;
         }
@@ -327,7 +361,8 @@ impl Store {
             }
         }
 
-        let (summary, used) = self.commit_import(&archive, &plan, counts, covers, images, keys)?;
+        let (summary, used) =
+            self.commit_import(&archive, &plan, counts, covers, prepared, keys)?;
         // The files of the Images the commit used are the store's now.
         written.ids.retain(|id| !used.contains(id));
 
@@ -368,7 +403,7 @@ impl Store {
         prepared: &Plan,
         counts: ArchiveCounts,
         mut covers: HashMap<Id, ImageRef>,
-        images: Vec<Option<Vec<ImageRef>>>,
+        entries: Vec<Option<PreparedEntry>>,
         keys: HashMap<Id, BookKey>,
     ) -> Result<(ImportSummary, HashSet<Id>)> {
         let now = now();
@@ -450,12 +485,14 @@ impl Store {
             summary.books.push(imported);
         }
 
-        for (i, (entry, refs)) in archive.entries.iter().zip(images).enumerate() {
+        for (i, (entry, ready)) in archive.entries.iter().zip(entries).enumerate() {
             let at = book_index[&entry.book_id];
             let book = &mut summary.books[at];
             let book_there = book.added || matches!(current.books[at], BookState::Present { .. });
-            match (prepared.entries[i], current.entries[i], refs) {
-                (Fate::Add, Fate::Add, Some(refs)) if book_there => {
+            match (prepared.entries[i], current.entries[i], ready) {
+                (Fate::Add, Fate::Add, Some(PreparedEntry { images: refs, link }))
+                    if book_there =>
+                {
                     used.extend(refs.iter().map(ImageRef::id));
                     let added = Entry {
                         id: entry.id,
@@ -465,6 +502,7 @@ impl Store {
                         images: refs,
                         created_at: entry.created_at,
                         updated_at: entry.updated_at,
+                        link,
                     };
                     let (version, blob) = match keys.get(&entry.book_id) {
                         Some(key) if book.added => (key.version(), seal_entry(&added, key)?),
@@ -690,6 +728,30 @@ fn check(raw: RawArchive) -> Result<Archive> {
                 .collect::<Result<_>>()?,
             created_at: time(&entry.created_at)?,
             updated_at: time(&entry.updated_at)?,
+            link_picture: entry
+                .link
+                .as_ref()
+                .and_then(|link| link.card.as_ref())
+                .is_some_and(|card| card.picture),
+            link: entry
+                .link
+                .map(|link| {
+                    let link = match link.card {
+                        Some(card) => Link::Card(LinkCard {
+                            url: link.url,
+                            title: card.title,
+                            site: card.site,
+                            picture: None,
+                        }),
+                        None => Link::Removed { url: link.url },
+                    };
+                    if link.is_valid() {
+                        Ok(link)
+                    } else {
+                        Err(damaged("a Link card is not valid"))
+                    }
+                })
+                .transpose()?,
         });
     }
 
@@ -746,16 +808,48 @@ fn prepare_image(bytes: &[u8]) -> Result<SealedImage> {
     Ok(seal_image(&full, &thumbnail)?)
 }
 
-/// Decodes a JPEG and encodes it again, at most [`THUMBNAIL_SIDE`] on its longest side.
-fn make_thumbnail(jpeg: &[u8]) -> Result<Vec<u8>> {
+/// The picture of an Entry's Link card, read from the Archive and checked like an Image, without
+/// its metadata. A card whose picture has no file has none: the Entry may have changed while it
+/// was exported.
+fn read_link_picture<R: Read + Seek>(
+    zip: &mut ZipArchive<R>,
+    entry_id: Id,
+) -> Result<Option<Vec<u8>>> {
+    let file = match zip.by_name(&link_picture_name(entry_id)) {
+        Ok(file) => file,
+        Err(ZipError::FileNotFound) => return Ok(None),
+        Err(error) => return Err(zip_error(error)),
+    };
+    if file.size() > MAX_IMAGE_LEN {
+        return Err(StoreError::ArchiveImage("an Image file is too large"));
+    }
+    let bytes = read_limited(file, MAX_IMAGE_LEN)?;
+    let (picture, width, height) =
+        strip_jpeg(&bytes).ok_or(StoreError::ArchiveImage("an Image is not a JPEG"))?;
+    if width == 0 || height == 0 || width > MAX_IMAGE_SIDE || height > MAX_IMAGE_SIDE {
+        return Err(StoreError::ArchiveImage(
+            "an Image is larger than 2048 pixels on a side",
+        ));
+    }
+    decode_jpeg(&picture)?;
+    Ok(Some(picture))
+}
+
+/// Decodes a JPEG at most [`MAX_IMAGE_SIDE`] on a side.
+fn decode_jpeg(jpeg: &[u8]) -> Result<image::DynamicImage> {
     let mut reader = ImageReader::with_format(Cursor::new(jpeg), ImageFormat::Jpeg);
     let mut limits = Limits::default();
     limits.max_image_width = Some(MAX_IMAGE_SIDE);
     limits.max_image_height = Some(MAX_IMAGE_SIDE);
     reader.limits(limits);
-    let image = reader
+    reader
         .decode()
-        .map_err(|_| StoreError::ArchiveImage("an Image does not open"))?;
+        .map_err(|_| StoreError::ArchiveImage("an Image does not open"))
+}
+
+/// Decodes a JPEG and encodes it again, at most [`THUMBNAIL_SIDE`] on its longest side.
+fn make_thumbnail(jpeg: &[u8]) -> Result<Vec<u8>> {
+    let image = decode_jpeg(jpeg)?;
     let image = if image.width().max(image.height()) > THUMBNAIL_SIDE {
         image.thumbnail(THUMBNAIL_SIDE, THUMBNAIL_SIDE)
     } else {

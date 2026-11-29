@@ -35,6 +35,7 @@ abstract final class _Keys {
   static const appLock = 'app_lock';
   static const lockAgain = 'lock_again';
   static const appLockSuggested = 'app_lock_suggested';
+  static const linkPreviews = 'link_previews';
 
   /// Milliseconds since the epoch.
   static const lastExport = 'last_export';
@@ -69,6 +70,7 @@ class SavedSettings {
     this.reminderChannel = const SavedReminderChannel(),
     this.lastEntryCreated,
     this.appLock = const AppLockSettings(),
+    this.linkPreviews = true,
     this.lastExport,
     this.exportReminderLater,
     this.updateCheck = const UpdateCheck(),
@@ -92,6 +94,9 @@ class SavedSettings {
   final DateTime? lastEntryCreated;
 
   final AppLockSettings appLock;
+
+  /// Whether the editor takes a Link card for an Entry's first link.
+  final bool linkPreviews;
 
   /// When an Export from this device last finished, as it started.
   final DateTime? lastExport;
@@ -188,6 +193,8 @@ class SavedSettings {
             await read(() => preferences.getBool(_Keys.appLockSuggested)) ??
             false,
       ),
+      linkPreviews:
+          await read(() => preferences.getBool(_Keys.linkPreviews)) ?? true,
       lastExport: exported == null
           ? null
           : DateTime.fromMillisecondsSinceEpoch(exported),
@@ -321,6 +328,9 @@ Future<void> saveAppLock(
   await preferences.setString(_Keys.lockAgain, settings.lockAgain.name);
   await preferences.setBool(_Keys.appLockSuggested, settings.suggested);
 }
+
+Future<void> saveLinkPreviews(SharedPreferencesAsync preferences, bool on) =>
+    preferences.setBool(_Keys.linkPreviews, on);
 
 Future<void> saveLastExport(SharedPreferencesAsync preferences, DateTime at) =>
     preferences.setInt(_Keys.lastExport, at.millisecondsSinceEpoch);

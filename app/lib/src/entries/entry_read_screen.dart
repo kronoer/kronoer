@@ -12,6 +12,7 @@ import 'package:kronoer/src/entries/entry_image.dart';
 import 'package:kronoer/src/entries/entry_moving.dart';
 import 'package:kronoer/src/entries/entry_text.dart';
 import 'package:kronoer/src/entries/text_styles.dart';
+import 'package:kronoer/src/links/link_card_view.dart';
 import 'package:kronoer/src/router.dart';
 import 'package:kronoer/src/search/highlight.dart';
 import 'package:kronoer/src/search/search.dart';
@@ -21,7 +22,7 @@ import 'package:kronoer/src/ui/icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One Entry, whole and read only: date and time, text with its Text styles,
-/// and images. Only the pen opens the editor.
+/// its Link card, and images. Only the pen opens the editor.
 ///
 /// With a [query], as when opened from a search, every word it matches is
 /// marked and the view starts at the first one.
@@ -222,6 +223,11 @@ class _EntryBodyState extends State<EntryBody> {
               onFirstMatch: _revealFirstMatch,
             ),
           ),
+          // Shown as stored: reading never asks the link's site.
+          if (entry.link case final LinkCard card) ...[
+            const SizedBox(height: 20),
+            LinkCardView(card: card),
+          ],
           for (final (i, imageId) in entry.imageIds.indexed) ...[
             const SizedBox(height: 20),
             Semantics(

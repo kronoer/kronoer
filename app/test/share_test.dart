@@ -10,6 +10,7 @@ import 'package:kronoer/src/entries/image_processing.dart';
 import 'package:kronoer/src/entries/photo_picker.dart';
 import 'package:kronoer/src/share/save_to_screen.dart';
 import 'package:kronoer/src/share/share_app.dart';
+import 'package:kronoer/src/links/link_fetcher.dart';
 import 'package:kronoer/src/lock/app_lock.dart';
 import 'package:kronoer/src/lock/app_lock_platform.dart';
 import 'package:kronoer/src/lock/lock_screen.dart';
@@ -50,6 +51,20 @@ class _Share implements SharePlatform {
 
   @override
   Future<void> finish() async => finished++;
+}
+
+/// Gives [card] for its link, and keeps every link it was asked for.
+class _Fetcher implements LinkFetcher {
+  _Fetcher(this.card);
+
+  final LinkCard card;
+  final asked = <String>[];
+
+  @override
+  Future<LinkCard?> fetch(String url) async {
+    asked.add(url);
+    return url == card.url ? card : null;
+  }
 }
 
 /// Prepares a photo as its one byte, repeated: full twice, thumbnail once.
@@ -224,6 +239,32 @@ void main() {
 
       expect(find.byType(EntryEditorScreen), findsOneWidget);
       expect(find.text('A title\n\nSome words'), findsOneWidget);
+    });
+
+    testWidgets('a shared link gets its Link card', (tester) async {
+      const url = 'https://dapur.test/resep/sambal-matah';
+      const card = LinkCard(url: url, title: 'Sambal Matah', site: 'Dapur');
+      final fetcher = _Fetcher(card);
+      final share = _Share(
+        SharedContent(
+          text: sharedEntryText(subject: 'Resep', text: url),
+        ),
+      );
+      await pumpShare(
+        tester,
+        share,
+        overrides: [linkFetcherProvider.overrideWithValue(fetcher)],
+      );
+
+      await tapAndSettle(tester, find.text('Garden'));
+      await tester.pump(linkCardDelay);
+      await tester.pumpAndSettle();
+
+      expect(fetcher.asked, [url]);
+      expect(find.text('Sambal Matah'), findsOneWidget);
+      await tapAndSettle(tester, find.text('Done'));
+      final entry = (await store.watchEntries(garden.id).first).single;
+      expect((await store.watchEntry(entry.id).first)!.link, card);
     });
 
     testWidgets('"Done" saves the Entry and goes back', (tester) async {

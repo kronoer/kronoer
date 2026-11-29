@@ -147,8 +147,29 @@ class SecuritySettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _CategoryPage(
     title: AppLocalizations.of(context).settingsSecurity,
-    children: const [_AppLockRows()],
+    children: const [_AppLockRows(), _LinkPreviewsRow()],
   );
+}
+
+/// Link previews: whether the editor takes a Link card for an Entry's first
+/// link. Off, nothing is fetched; the cards Entries have stay.
+class _LinkPreviewsRow extends ConsumerWidget {
+  const _LinkPreviewsRow();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final on = ref.watch(linkPreviewsProvider);
+    void toggle() => ref.read(linkPreviewsProvider.notifier).set(!on);
+
+    return SettingRow(
+      icon: KIcons.link,
+      title: l10n.linkPreviews,
+      subtitle: l10n.linkPreviewsHint,
+      trailing: Switch(value: on, onChanged: (_) => toggle()),
+      onTap: toggle,
+    );
+  }
 }
 
 /// Notifications: a section for each kind of notification. Today there is

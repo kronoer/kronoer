@@ -43,7 +43,7 @@ pub use usage::StorageUse;
 
 use self::files::ImageFiles;
 use crate::{
-    BookKey, BookRecord, Entry, EntryDate, Error, Id, ImageRef, ImageVariant, LockRecord,
+    BookKey, BookRecord, Entry, EntryDate, Error, Id, ImageRef, ImageVariant, Link, LockRecord,
     SealedImage, StarRecord, hex, lock_record_id, open_book_record, open_entry, open_image,
     open_lock_record, open_star_record, seal_book_record, seal_entry, seal_image, seal_lock_record,
     seal_star_record, star_record_id, unwrap_book_key, wrap_book_key,
@@ -116,6 +116,10 @@ pub struct StoredEntry {
     pub updated_at: i64,
     /// Whether the user starred the Entry.
     pub starred: bool,
+    /// Its first link's Link card, or that the user removed it. Only [`Store::get_entry`] and
+    /// [`Store::save_entry`] open the blob that holds it: Entries in lists and search results have
+    /// `None`.
+    pub link: Option<Link>,
 }
 
 /// One Image of an Entry being saved.
@@ -146,6 +150,8 @@ pub struct EntryDraft {
     pub text: String,
     /// The Entry's Images, in order. Images the Entry had that are not kept here are deleted.
     pub images: Vec<ImageInput>,
+    /// Its first link's Link card, or that the user removed it; `None` when it has neither.
+    pub link: Option<Link>,
 }
 
 /// The order a list of Entries comes in: by Entry date, Entries with the same date in the order
@@ -300,6 +306,7 @@ struct SealedDraft {
     date: EntryDate,
     text: String,
     images: Vec<ImageSlot>,
+    link: Option<Link>,
 }
 
 enum ImageSlot {
@@ -1030,6 +1037,7 @@ impl Store {
             date: draft.date,
             text: draft.text,
             images: slots,
+            link: draft.link,
         };
         let (entry, dropped) = match self.commit_draft(draft) {
             Ok(saved) => saved,
@@ -1578,6 +1586,7 @@ impl Store {
             images,
             created_at: existing.as_ref().map_or(now, |entry| entry.created_at),
             updated_at: now,
+            link: draft.link,
         };
         let blob = seal_entry(&entry, key)?;
         let dropped = existing
@@ -1994,7 +2003,7 @@ fn trashed_ids(conn: &Connection, before: i64) -> Result<(Vec<Id>, Vec<Id>)> {
     ))
 }
 
-/// Writes the rows that index an Entry: its Images and its text for search.
+/// Writes the rows that index an Entry: its Images, and its text and Link card for search.
 fn index_entry(conn: &Connection, seq: i64, entry: &Entry) -> Result<()> {
     let mut statement = conn.prepare_cached(
         "INSERT INTO entry_image (entry_id, position, image_id) VALUES (?1, ?2, ?3)",
@@ -2003,10 +2012,22 @@ fn index_entry(conn: &Connection, seq: i64, entry: &Entry) -> Result<()> {
         statement.execute(params![entry.id, position as i64, image.id()])?;
     }
     conn.execute(
-        "INSERT INTO entry_search (rowid, text) VALUES (?1, ?2)",
-        params![seq, entry.text],
+        "INSERT INTO entry_search (rowid, text, link) VALUES (?1, ?2, ?3)",
+        params![seq, entry.text, link_search_text(entry.link.as_ref())],
     )?;
     Ok(())
+}
+
+/// What search finds of a Link card: its title and its site's name. A removed card has none.
+fn link_search_text(link: Option<&Link>) -> String {
+    match link {
+        Some(Link::Card(card)) => format!(
+            "{}
+{}",
+            card.title, card.site
+        ),
+        _ => String::new(),
+    }
 }
 
 /// The Books of these changes, each once, in the order they first come.
@@ -2108,6 +2129,7 @@ fn stored(entry: Entry, starred: bool) -> StoredEntry {
         text: entry.text,
         created_at: entry.created_at,
         updated_at: entry.updated_at,
+        link: entry.link,
     }
 }
 
@@ -2193,6 +2215,7 @@ fn read_entry(row: &rusqlite::Row<'_>) -> rusqlite::Result<StoredEntry> {
         text: row.get(5)?,
         starred: row.get(6)?,
         image_ids: Vec::new(),
+        link: None,
     })
 }
 

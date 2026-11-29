@@ -125,6 +125,7 @@ class InMemoryStore
     required String text,
     DateTime? dateTime,
     List<NewImage> images = const [],
+    EntryLink? link,
     List<String> imageIds = const [],
   }) async {
     _bookOrThrow(bookId);
@@ -137,6 +138,7 @@ class InMemoryStore
       imageIds: List.unmodifiable([...imageIds, ..._storeImages(images)]),
       createdAt: now,
       updatedAt: now,
+      link: link,
     );
 
     _entries[entry.id] = entry;
@@ -427,6 +429,7 @@ class InMemoryStore
       dateTime: entry.dateTime,
       imageIds: List.unmodifiable(imageIds),
       updatedAt: _clock(),
+      link: entry.link,
     );
     _entries[entry.id] = updated;
     _touch(stored.bookId);

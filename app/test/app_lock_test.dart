@@ -69,7 +69,7 @@ void main() {
   /// Opens Settings, then Security, where App lock is.
   Future<void> openSecurity(WidgetTester tester) async {
     await openSettings(tester);
-    await tapAndSettle(tester, find.text('Security'));
+    await tapAndSettle(tester, find.text('Security & privacy'));
   }
 
   /// Kronoer goes to the background, as on Home.

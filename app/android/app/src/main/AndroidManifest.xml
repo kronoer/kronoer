@@ -3,6 +3,9 @@
          alarm permission: the reminder may come a few minutes late. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Link previews: the editor asks the site of an Entry's first link for its title and
+         picture, once, with the setting on. Nothing else goes online. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:label="Kronoer"
         android:name=".KronoerApplication"

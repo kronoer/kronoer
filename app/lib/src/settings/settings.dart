@@ -46,6 +46,22 @@ class LanguageNotifier extends Notifier<LanguageChoice> {
   }
 }
 
+/// Whether the editor takes a Link card for an Entry's first link, as picked
+/// in Settings and saved on the device.
+class LinkPreviewsNotifier extends Notifier<bool> {
+  @override
+  bool build() => ref.read(savedSettingsProvider).linkPreviews;
+
+  void set(bool on) {
+    state = on;
+    savePreference(ref, (preferences) => saveLinkPreviews(preferences, on));
+  }
+}
+
+final linkPreviewsProvider = NotifierProvider<LinkPreviewsNotifier, bool>(
+  LinkPreviewsNotifier.new,
+);
+
 final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(
   ThemeModeNotifier.new,
 );

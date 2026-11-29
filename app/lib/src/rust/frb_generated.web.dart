@@ -145,6 +145,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PlatformInt64 dco_decode_box_autoadd_i_64(dynamic raw);
 
   @protected
+  LinkCardItem dco_decode_box_autoadd_link_card_item(dynamic raw);
+
+  @protected
+  LinkItem dco_decode_box_autoadd_link_item(dynamic raw);
+
+  @protected
   EntryCursorItem dco_decode_entry_cursor_item(dynamic raw);
 
   @protected
@@ -179,6 +185,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ImportedBookItem dco_decode_imported_book_item(dynamic raw);
+
+  @protected
+  LinkCardItem dco_decode_link_card_item(dynamic raw);
+
+  @protected
+  LinkItem dco_decode_link_item(dynamic raw);
 
   @protected
   List<String> dco_decode_list_String(dynamic raw);
@@ -230,6 +242,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PlatformInt64? dco_decode_opt_box_autoadd_i_64(dynamic raw);
+
+  @protected
+  LinkCardItem? dco_decode_opt_box_autoadd_link_card_item(dynamic raw);
+
+  @protected
+  LinkItem? dco_decode_opt_box_autoadd_link_item(dynamic raw);
+
+  @protected
+  Uint8List? dco_decode_opt_list_prim_u_8_strict(dynamic raw);
 
   @protected
   SearchHitItem dco_decode_search_hit_item(dynamic raw);
@@ -373,6 +394,14 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PlatformInt64 sse_decode_box_autoadd_i_64(SseDeserializer deserializer);
 
   @protected
+  LinkCardItem sse_decode_box_autoadd_link_card_item(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  LinkItem sse_decode_box_autoadd_link_item(SseDeserializer deserializer);
+
+  @protected
   EntryCursorItem sse_decode_entry_cursor_item(SseDeserializer deserializer);
 
   @protected
@@ -415,6 +444,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ImportedBookItem sse_decode_imported_book_item(SseDeserializer deserializer);
+
+  @protected
+  LinkCardItem sse_decode_link_card_item(SseDeserializer deserializer);
+
+  @protected
+  LinkItem sse_decode_link_item(SseDeserializer deserializer);
 
   @protected
   List<String> sse_decode_list_String(SseDeserializer deserializer);
@@ -478,6 +513,17 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PlatformInt64? sse_decode_opt_box_autoadd_i_64(SseDeserializer deserializer);
+
+  @protected
+  LinkCardItem? sse_decode_opt_box_autoadd_link_card_item(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  LinkItem? sse_decode_opt_box_autoadd_link_item(SseDeserializer deserializer);
+
+  @protected
+  Uint8List? sse_decode_opt_list_prim_u_8_strict(SseDeserializer deserializer);
 
   @protected
   SearchHitItem sse_decode_search_hit_item(SseDeserializer deserializer);
@@ -650,6 +696,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_link_card_item(
+    LinkCardItem self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_link_item(
+    LinkItem self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_entry_cursor_item(
     EntryCursorItem self,
     SseSerializer serializer,
@@ -711,6 +769,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     ImportedBookItem self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_link_card_item(LinkCardItem self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_link_item(LinkItem self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_String(List<String> self, SseSerializer serializer);
@@ -796,6 +860,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_opt_box_autoadd_i_64(
     PlatformInt64? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_link_card_item(
+    LinkCardItem? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_link_item(
+    LinkItem? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_list_prim_u_8_strict(
+    Uint8List? self,
     SseSerializer serializer,
   );
 

@@ -2711,6 +2711,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  LinkCardItem dco_decode_box_autoadd_link_card_item(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_link_card_item(raw);
+  }
+
+  @protected
+  LinkItem dco_decode_box_autoadd_link_item(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_link_item(raw);
+  }
+
+  @protected
   EntryCursorItem dco_decode_entry_cursor_item(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -2727,14 +2739,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   EntryDraftItem dco_decode_entry_draft_item(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 5)
-      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    if (arr.length != 6)
+      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
     return EntryDraftItem(
       id: dco_decode_opt_String(arr[0]),
       bookId: dco_decode_String(arr[1]),
       date: dco_decode_String(arr[2]),
       text: dco_decode_String(arr[3]),
       images: dco_decode_list_image_draft_item(arr[4]),
+      link: dco_decode_opt_box_autoadd_link_item(arr[5]),
     );
   }
 
@@ -2742,8 +2755,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   EntryItem dco_decode_entry_item(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 8)
-      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
+    if (arr.length != 9)
+      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
     return EntryItem(
       id: dco_decode_String(arr[0]),
       bookId: dco_decode_String(arr[1]),
@@ -2753,6 +2766,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       createdAt: dco_decode_i_64(arr[5]),
       updatedAt: dco_decode_i_64(arr[6]),
       starred: dco_decode_bool(arr[7]),
+      link: dco_decode_opt_box_autoadd_link_item(arr[8]),
     );
   }
 
@@ -2862,6 +2876,31 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  LinkCardItem dco_decode_link_card_item(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return LinkCardItem(
+      title: dco_decode_String(arr[0]),
+      site: dco_decode_String(arr[1]),
+      picture: dco_decode_opt_list_prim_u_8_strict(arr[2]),
+    );
+  }
+
+  @protected
+  LinkItem dco_decode_link_item(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return LinkItem(
+      url: dco_decode_String(arr[0]),
+      card: dco_decode_opt_box_autoadd_link_card_item(arr[1]),
+    );
+  }
+
+  @protected
   List<String> dco_decode_list_String(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_String).toList();
@@ -2967,6 +3006,24 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   PlatformInt64? dco_decode_opt_box_autoadd_i_64(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_i_64(raw);
+  }
+
+  @protected
+  LinkCardItem? dco_decode_opt_box_autoadd_link_card_item(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_link_card_item(raw);
+  }
+
+  @protected
+  LinkItem? dco_decode_opt_box_autoadd_link_item(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_link_item(raw);
+  }
+
+  @protected
+  Uint8List? dco_decode_opt_list_prim_u_8_strict(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_list_prim_u_8_strict(raw);
   }
 
   @protected
@@ -3323,6 +3380,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  LinkCardItem sse_decode_box_autoadd_link_card_item(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_link_card_item(deserializer));
+  }
+
+  @protected
+  LinkItem sse_decode_box_autoadd_link_item(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_link_item(deserializer));
+  }
+
+  @protected
   EntryCursorItem sse_decode_entry_cursor_item(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_date = sse_decode_String(deserializer);
@@ -3343,12 +3414,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_date = sse_decode_String(deserializer);
     var var_text = sse_decode_String(deserializer);
     var var_images = sse_decode_list_image_draft_item(deserializer);
+    var var_link = sse_decode_opt_box_autoadd_link_item(deserializer);
     return EntryDraftItem(
       id: var_id,
       bookId: var_bookId,
       date: var_date,
       text: var_text,
       images: var_images,
+      link: var_link,
     );
   }
 
@@ -3363,6 +3436,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_createdAt = sse_decode_i_64(deserializer);
     var var_updatedAt = sse_decode_i_64(deserializer);
     var var_starred = sse_decode_bool(deserializer);
+    var var_link = sse_decode_opt_box_autoadd_link_item(deserializer);
     return EntryItem(
       id: var_id,
       bookId: var_bookId,
@@ -3372,6 +3446,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       createdAt: var_createdAt,
       updatedAt: var_updatedAt,
       starred: var_starred,
+      link: var_link,
     );
   }
 
@@ -3492,6 +3567,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       existingEntryCount: var_existingEntryCount,
       trashedEntryCount: var_trashedEntryCount,
     );
+  }
+
+  @protected
+  LinkCardItem sse_decode_link_card_item(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_title = sse_decode_String(deserializer);
+    var var_site = sse_decode_String(deserializer);
+    var var_picture = sse_decode_opt_list_prim_u_8_strict(deserializer);
+    return LinkCardItem(title: var_title, site: var_site, picture: var_picture);
+  }
+
+  @protected
+  LinkItem sse_decode_link_item(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_url = sse_decode_String(deserializer);
+    var var_card = sse_decode_opt_box_autoadd_link_card_item(deserializer);
+    return LinkItem(url: var_url, card: var_card);
   }
 
   @protected
@@ -3686,6 +3778,41 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
     if (sse_decode_bool(deserializer)) {
       return (sse_decode_box_autoadd_i_64(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  LinkCardItem? sse_decode_opt_box_autoadd_link_card_item(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_link_card_item(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  LinkItem? sse_decode_opt_box_autoadd_link_item(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_link_item(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  Uint8List? sse_decode_opt_list_prim_u_8_strict(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_list_prim_u_8_strict(deserializer));
     } else {
       return null;
     }
@@ -4052,6 +4179,24 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_link_card_item(
+    LinkCardItem self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_link_card_item(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_link_item(
+    LinkItem self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_link_item(self, serializer);
+  }
+
+  @protected
   void sse_encode_entry_cursor_item(
     EntryCursorItem self,
     SseSerializer serializer,
@@ -4073,6 +4218,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.date, serializer);
     sse_encode_String(self.text, serializer);
     sse_encode_list_image_draft_item(self.images, serializer);
+    sse_encode_opt_box_autoadd_link_item(self.link, serializer);
   }
 
   @protected
@@ -4086,6 +4232,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_64(self.createdAt, serializer);
     sse_encode_i_64(self.updatedAt, serializer);
     sse_encode_bool(self.starred, serializer);
+    sse_encode_opt_box_autoadd_link_item(self.link, serializer);
   }
 
   @protected
@@ -4182,6 +4329,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_u_32(self.addedEntryCount, serializer);
     sse_encode_u_32(self.existingEntryCount, serializer);
     sse_encode_u_32(self.trashedEntryCount, serializer);
+  }
+
+  @protected
+  void sse_encode_link_card_item(LinkCardItem self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.title, serializer);
+    sse_encode_String(self.site, serializer);
+    sse_encode_opt_list_prim_u_8_strict(self.picture, serializer);
+  }
+
+  @protected
+  void sse_encode_link_item(LinkItem self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.url, serializer);
+    sse_encode_opt_box_autoadd_link_card_item(self.card, serializer);
   }
 
   @protected
@@ -4377,6 +4539,45 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_bool(self != null, serializer);
     if (self != null) {
       sse_encode_box_autoadd_i_64(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_link_card_item(
+    LinkCardItem? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_link_card_item(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_link_item(
+    LinkItem? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_link_item(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_list_prim_u_8_strict(
+    Uint8List? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_list_prim_u_8_strict(self, serializer);
     }
   }
 

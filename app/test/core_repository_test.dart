@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kronoer/src/books/book.dart';
 import 'package:kronoer/src/books/book_repository.dart';
+import 'package:kronoer/src/entries/entry.dart';
 import 'package:kronoer/src/entries/entry_repository.dart';
 import 'package:kronoer/src/entries/image_processing.dart';
 import 'package:kronoer/src/rust/api/store.dart';
@@ -577,6 +578,39 @@ void main() {
       ),
       [1, 2, 3],
     );
+  });
+
+  test('a Link card is saved, read back, removed, and searched', () async {
+    final book = await repository.createBook('Dapur');
+    const url = 'https://dapur.test/resep/sambal-matah';
+    final card = LinkCard(
+      url: url,
+      title: 'Sambal Matah Khas Bali',
+      site: 'Dapur Nusantara',
+      picture: Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xD9]),
+    );
+    final created = await repository.createEntry(
+      bookId: book.id,
+      text: 'Resep $url',
+      link: card,
+    );
+    expect(created.link, card);
+    expect((await repository.watchEntry(created.id).first)!.link, card);
+
+    final hits = await repository.search('nusantara', limit: 10);
+    expect(hits.hits.single.entry.id, created.id);
+    // Lists and search results never open the blob.
+    expect(hits.hits.single.entry.link, isNull);
+
+    final removed = await repository.updateEntry(
+      created.copyWith(link: const RemovedLink(url)),
+    );
+    expect(removed.link, const RemovedLink(url));
+    expect((await repository.search('nusantara', limit: 10)).hits, isEmpty);
+
+    final plain = await repository.updateEntry(removed.copyWith(link: null));
+    expect(plain.link, isNull);
+    expect((await repository.watchEntry(created.id).first)!.link, isNull);
   });
 
   test('the device store only opens on a device', () {

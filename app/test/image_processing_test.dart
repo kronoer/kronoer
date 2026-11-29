@@ -287,4 +287,31 @@ void main() {
     });
     expect(error, isA<UnreadableImage>());
   });
+
+  group('a Link card picture', () {
+    testWidgets('is a JPEG of 600 on its longest side, without metadata', (
+      tester,
+    ) async {
+      final jpeg = (await tester.runAsync(
+        () =>
+            processLinkPicture(photo(width: 1200, height: 400, orientation: 6)),
+      ))!;
+
+      final picture = decode(jpeg);
+      expect((picture.width, picture.height), (200, linkPictureSize));
+      expect(markers(jpeg), everyElement(isIn([0xE0, 0xDB, 0xC4, 0xC0])));
+      final text = latin1.decode(jpeg);
+      for (final leak in ['Exif', 'KX-1000', 'Jakarta', 'xap', '8BIM']) {
+        expect(text, isNot(contains(leak)), reason: leak);
+      }
+    });
+
+    testWidgets('is never scaled up', (tester) async {
+      final jpeg = (await tester.runAsync(
+        () => processLinkPicture(photo(width: 120, height: 80)),
+      ))!;
+      final picture = decode(jpeg);
+      expect((picture.width, picture.height), (120, 80));
+    });
+  });
 }

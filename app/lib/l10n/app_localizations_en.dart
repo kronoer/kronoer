@@ -63,10 +63,26 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settingsSecurity => 'Security';
+  String get settingsSecurity => 'Security & privacy';
 
   @override
-  String get settingsSecurityHint => 'App lock, lock again';
+  String get settingsSecurityHint => 'App lock, lock again, link previews';
+
+  @override
+  String get linkPreviews => 'Link previews';
+
+  @override
+  String get linkPreviewsHint =>
+      'Title and picture of the first link, taken by the phone itself';
+
+  @override
+  String get removeLinkCard => 'Remove link preview';
+
+  @override
+  String get openLinkCardHint => 'Open in the browser';
+
+  @override
+  String get linkNoBrowser => 'No browser to open the link';
 
   @override
   String get appLock => 'App lock';

@@ -8,7 +8,7 @@ import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `export_to`, `import_from`, `invalid`, `parse_date`, `parse_id`, `parse_ids`, `parse`, `report`, `report`, `variant`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 /// Opens the device's store, with its master key wrapped by the platform's key store.
 ///
@@ -475,12 +475,16 @@ class EntryDraftItem {
   final String text;
   final List<ImageDraftItem> images;
 
+  /// Its first link's Link card, or that the user removed it; null when it has neither.
+  final LinkItem? link;
+
   const EntryDraftItem({
     this.id,
     required this.bookId,
     required this.date,
     required this.text,
     required this.images,
+    this.link,
   });
 
   @override
@@ -489,7 +493,8 @@ class EntryDraftItem {
       bookId.hashCode ^
       date.hashCode ^
       text.hashCode ^
-      images.hashCode;
+      images.hashCode ^
+      link.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -500,7 +505,8 @@ class EntryDraftItem {
           bookId == other.bookId &&
           date == other.date &&
           text == other.text &&
-          images == other.images;
+          images == other.images &&
+          link == other.link;
 }
 
 /// An Entry as stored.
@@ -522,6 +528,10 @@ class EntryItem {
   /// Whether the user starred the Entry.
   final bool starred;
 
+  /// Its first link's Link card, or that the user removed it. Only [`CoreStore::get_entry`] and
+  /// [`CoreStore::save_entry`] have it: in lists and search results it is null.
+  final LinkItem? link;
+
   const EntryItem({
     required this.id,
     required this.bookId,
@@ -531,6 +541,7 @@ class EntryItem {
     required this.createdAt,
     required this.updatedAt,
     required this.starred,
+    this.link,
   });
 
   @override
@@ -542,7 +553,8 @@ class EntryItem {
       imageIds.hashCode ^
       createdAt.hashCode ^
       updatedAt.hashCode ^
-      starred.hashCode;
+      starred.hashCode ^
+      link.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -556,7 +568,8 @@ class EntryItem {
           imageIds == other.imageIds &&
           createdAt == other.createdAt &&
           updatedAt == other.updatedAt &&
-          starred == other.starred;
+          starred == other.starred &&
+          link == other.link;
 }
 
 /// The order a list of Entries comes in, by Entry date. Entries with the same date come in the
@@ -790,6 +803,54 @@ class ImportedBookItem {
           addedEntryCount == other.addedEntryCount &&
           existingEntryCount == other.existingEntryCount &&
           trashedEntryCount == other.trashedEntryCount;
+}
+
+/// The page a link leads to, as the phone took it once.
+class LinkCardItem {
+  /// Never empty.
+  final String title;
+
+  /// The site's name, or its domain. It may be empty.
+  final String site;
+
+  /// A JPEG without metadata, or null when the page has no picture.
+  final Uint8List? picture;
+
+  const LinkCardItem({required this.title, required this.site, this.picture});
+
+  @override
+  int get hashCode => title.hashCode ^ site.hashCode ^ picture.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LinkCardItem &&
+          runtimeType == other.runtimeType &&
+          title == other.title &&
+          site == other.site &&
+          picture == other.picture;
+}
+
+/// What an Entry holds about its first link.
+class LinkItem {
+  /// The link, as written in the Entry's text.
+  final String url;
+
+  /// Its Link card, or null when the user removed it.
+  final LinkCardItem? card;
+
+  const LinkItem({required this.url, this.card});
+
+  @override
+  int get hashCode => url.hashCode ^ card.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LinkItem &&
+          runtimeType == other.runtimeType &&
+          url == other.url &&
+          card == other.card;
 }
 
 /// Part of a text, in UTF-16 code units: from `start` up to, not including, `end`.

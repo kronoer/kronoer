@@ -17,7 +17,7 @@ use super::{
     Inner, NOT_IN_TRASH, Result, Store, StoreError, lock, open_stored_book_record,
     open_stored_entry,
 };
-use crate::{Id, ImageRef, ImageVariant};
+use crate::{Id, ImageRef, ImageVariant, Link};
 
 /// The version of the Archive format this core writes. An Archive with a newer one cannot be
 /// read by this core.
@@ -44,6 +44,7 @@ Inside:
   text, Images, when it was written and changed), which Entries are starred,
   and which Books are locked.
 - images/: every Image and Cover, as JPEG, named by its ID.
+- link-pictures/: the picture of each Link card, as JPEG, named by its Entry's ID.
 
 Kronoer can bring it back: Settings > Import.
 
@@ -61,6 +62,8 @@ Isinya:
   teks, foto, kapan ditulis dan diubah), Entry mana yang berbintang, dan Book
   mana yang terkunci.
 - images/: semua foto dan sampul, sebagai JPEG, dinamai menurut ID-nya.
+- link-pictures/: gambar setiap pratinjau tautan, sebagai JPEG, dinamai menurut
+  ID Entry-nya.
 
 Kronoer bisa memulihkannya: Pengaturan > Impor.
 ";
@@ -113,6 +116,23 @@ struct ArchiveEntry<'a> {
     image_ids: Vec<String>,
     created_at: String,
     updated_at: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    link: Option<ArchiveLink<'a>>,
+}
+
+/// An Entry's first link in `kronoer.json`: its Link card, or `null` when the user removed it.
+#[derive(Serialize)]
+struct ArchiveLink<'a> {
+    url: &'a str,
+    card: Option<ArchiveLinkCard<'a>>,
+}
+
+/// A Link card in `kronoer.json`. Its picture, if it has one, is its own file.
+#[derive(Serialize)]
+struct ArchiveLinkCard<'a> {
+    title: &'a str,
+    site: &'a str,
+    picture: bool,
 }
 
 /// What the Archive will hold, read in one go before any byte is written.
@@ -174,6 +194,9 @@ impl Store {
         write_head(&mut zip, &plan, exported_at).map_err(write_error)?;
         let mut images = plan.covers;
         images.reserve(plan.entry_image_count as usize);
+        // Entries whose Link card has a picture: each is opened again for it after the Images,
+        // so no picture is held while the rest is written.
+        let mut link_pictures = Vec::new();
         for (i, &id) in plan.entry_ids.iter().enumerate() {
             let entry = {
                 let mut inner = lock(&self.inner);
@@ -192,10 +215,26 @@ impl Store {
                     .collect(),
                 created_at: utc_time(entry.created_at),
                 updated_at: utc_time(entry.updated_at),
+                link: entry.link.as_ref().map(|link| ArchiveLink {
+                    url: link.url(),
+                    card: match link {
+                        Link::Card(card) => Some(ArchiveLinkCard {
+                            title: &card.title,
+                            site: &card.site,
+                            picture: card.picture.is_some(),
+                        }),
+                        Link::Removed { .. } => None,
+                    },
+                }),
             };
             let separator: &[u8] = if i == 0 { b"\n    " } else { b",\n    " };
             zip.write_all(separator).map_err(write_error)?;
             serde_json::to_writer(&mut zip, &archived).map_err(json_error)?;
+            if let Some(Link::Card(card)) = &entry.link
+                && card.picture.is_some()
+            {
+                link_pictures.push(entry.id);
+            }
             images.extend(entry.images);
             done += 1;
             step(done)?;
@@ -215,6 +254,24 @@ impl Store {
             zip.write_all(&bytes).map_err(write_error)?;
             done += 1;
             step(done)?;
+        }
+
+        for &id in &link_pictures {
+            let entry = {
+                let mut inner = lock(&self.inner);
+                let Inner { conn, keyring } = &mut *inner;
+                open_stored_entry(conn, keyring, id)?
+            };
+            // An Entry changed since it was written above keeps the picture it had then, or none.
+            let Some(Link::Card(card)) = entry.link else {
+                continue;
+            };
+            let Some(picture) = card.picture else {
+                continue;
+            };
+            zip.start_file(link_picture_name(id), image)
+                .map_err(zip_error)?;
+            zip.write_all(&picture).map_err(write_error)?;
         }
 
         zip.finish().map_err(zip_error)?;
@@ -321,6 +378,11 @@ impl Store {
             entry_image_count: u64::from(entry_image_count),
         })
     }
+}
+
+/// The file of the picture of an Entry's Link card in the Archive.
+pub(crate) fn link_picture_name(entry_id: Id) -> String {
+    format!("link-pictures/{}.jpg", entry_id.to_hex())
 }
 
 fn ids(conn: &rusqlite::Connection, sql: &str) -> Result<Vec<Id>> {

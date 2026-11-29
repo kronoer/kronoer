@@ -16,9 +16,9 @@ use crate::image::{self, SealedImage, seal_image_with};
 use crate::keys::{KEY_LEN, Purpose};
 use crate::star::{self, seal_star_record_with};
 use crate::{
-    BookKey, BookRecord, Entry, EntryDate, Id, ImageRef, ImageVariant, LockRecord, MasterKey,
-    StarRecord, hex, lock_record_id, open_book_record, open_entry, open_image, open_lock_record,
-    open_star_record, star_record_id, unwrap_book_key,
+    BookKey, BookRecord, Entry, EntryDate, Id, ImageRef, ImageVariant, Link, LinkCard, LockRecord,
+    MasterKey, StarRecord, hex, lock_record_id, open_book_record, open_entry, open_image,
+    open_lock_record, open_star_record, star_record_id, unwrap_book_key,
 };
 
 const MASTER_KEY: [u8; KEY_LEN] = bytes_from(0xf0);
@@ -76,6 +76,62 @@ const IMAGE_CASES: [ImageCase; 2] = [
     },
 ];
 
+/// What an Entry of a vector holds about its first link.
+enum LinkCase {
+    None,
+    Card {
+        url: &'static str,
+        title: &'static str,
+        site: &'static str,
+        picture: Option<&'static [u8]>,
+    },
+    Removed {
+        url: &'static str,
+    },
+}
+
+impl LinkCase {
+    fn link(&self) -> Option<Link> {
+        match *self {
+            LinkCase::None => None,
+            LinkCase::Card {
+                url,
+                title,
+                site,
+                picture,
+            } => Some(Link::Card(LinkCard {
+                url: url.to_owned(),
+                title: title.to_owned(),
+                site: site.to_owned(),
+                picture: picture.map(<[u8]>::to_vec),
+            })),
+            LinkCase::Removed { url } => Some(Link::Removed {
+                url: url.to_owned(),
+            }),
+        }
+    }
+
+    fn json(&self) -> Value {
+        match *self {
+            LinkCase::None => Value::Null,
+            LinkCase::Card {
+                url,
+                title,
+                site,
+                picture,
+            } => json!({
+                "url": url,
+                "card": {
+                    "title": title,
+                    "site": site,
+                    "picture": picture.map(hex::encode),
+                },
+            }),
+            LinkCase::Removed { url } => json!({ "url": url, "card": null }),
+        }
+    }
+}
+
 struct SealCase {
     description: &'static str,
     book_key_version: u32,
@@ -85,9 +141,10 @@ struct SealCase {
     images: &'static [usize],
     created_at: i64,
     updated_at: i64,
+    link: LinkCase,
 }
 
-const SEAL_CASES: [SealCase; 4] = [
+const SEAL_CASES: [SealCase; 7] = [
     SealCase {
         description: "Text with a line break and an emoji, written in Jakarta",
         book_key_version: 1,
@@ -96,6 +153,7 @@ const SEAL_CASES: [SealCase; 4] = [
         images: &[],
         created_at: 1_794_933_000_000,
         updated_at: 1_794_933_660_000,
+        link: LinkCase::None,
     },
     SealCase {
         description: "Empty text, a negative UTC offset, and Book key version 2",
@@ -105,6 +163,7 @@ const SEAL_CASES: [SealCase; 4] = [
         images: &[],
         created_at: 1_709_207_130_000,
         updated_at: 1_709_207_130_000,
+        link: LinkCase::None,
     },
     SealCase {
         description: "Times before and at the Unix epoch",
@@ -114,6 +173,7 @@ const SEAL_CASES: [SealCase; 4] = [
         images: &[],
         created_at: -86_400_000,
         updated_at: 0,
+        link: LinkCase::None,
     },
     SealCase {
         description: "Two Images, the second listed first",
@@ -123,6 +183,49 @@ const SEAL_CASES: [SealCase; 4] = [
         images: &[1, 0],
         created_at: 1_794_960_300_000,
         updated_at: 1_794_960_300_000,
+        link: LinkCase::None,
+    },
+    SealCase {
+        description: "A Link card with a picture, beside an Image",
+        book_key_version: 1,
+        entry_date: "2026-11-29T16:40:00+07:00",
+        text: "Resep dari Bu Ketut.\nhttps://example.com/resep/sambal-matah",
+        images: &[0],
+        created_at: 1_795_945_200_000,
+        updated_at: 1_795_945_260_000,
+        link: LinkCase::Card {
+            url: "https://example.com/resep/sambal-matah",
+            title: "Sambal Matah Khas Bali",
+            site: "Dapur Contoh",
+            picture: Some(b"Link card picture bytes."),
+        },
+    },
+    SealCase {
+        description: "A Link card without a picture, the site named by its domain",
+        book_key_version: 1,
+        entry_date: "2026-11-28T08:15:00+07:00",
+        text: "Kerja bakti: http://example.org/pengumuman",
+        images: &[],
+        created_at: 1_795_828_500_000,
+        updated_at: 1_795_828_500_000,
+        link: LinkCase::Card {
+            url: "http://example.org/pengumuman",
+            title: "Pengumuman Kerja Bakti",
+            site: "example.org",
+            picture: None,
+        },
+    },
+    SealCase {
+        description: "A Link card the user removed",
+        book_key_version: 1,
+        entry_date: "2026-11-27T21:00:00+07:00",
+        text: "Nanti dibaca: https://example.com/artikel",
+        images: &[],
+        created_at: 1_795_788_000_000,
+        updated_at: 1_795_788_120_000,
+        link: LinkCase::Removed {
+            url: "https://example.com/artikel",
+        },
     },
 ];
 
@@ -343,6 +446,7 @@ fn entry(case: &SealCase) -> Entry {
         images: case.images.iter().map(|&i| image_ref(i)).collect(),
         created_at: case.created_at,
         updated_at: case.updated_at,
+        link: case.link.link(),
     }
 }
 
@@ -373,6 +477,7 @@ fn seal_entry_vector(case: &SealCase) -> Value {
         images: Cow::Borrowed(&entry.images),
         created_at: case.created_at,
         updated_at: case.updated_at,
+        link: entry.link.clone(),
     };
     let blob = seal(case);
 
@@ -393,6 +498,7 @@ fn seal_entry_vector(case: &SealCase) -> Value {
             "images": entry.images.iter().map(image_ref_json).collect::<Vec<_>>(),
             "created_at": case.created_at,
             "updated_at": case.updated_at,
+            "link": case.link.json(),
             "entry_key": hex::encode(&ENTRY_KEY),
             "entry_key_nonce": hex::encode(&ENTRY_KEY_NONCE),
             "payload_nonce": hex::encode(&PAYLOAD_NONCE),
@@ -449,11 +555,35 @@ fn same_image_twice(case: &SealCase) -> Vec<u8> {
         images: Cow::Borrowed(&images),
         created_at: case.created_at,
         updated_at: case.updated_at,
+        link: None,
     }
     .encode();
+    sealed_payload(case, &payload)
+}
+
+/// The blob of `case` with a payload a writer must never produce: a Link card without a title.
+fn untitled_link_card(case: &SealCase) -> Vec<u8> {
+    let payload = Payload {
+        text: case.text,
+        images: Cow::Borrowed(&[]),
+        created_at: case.created_at,
+        updated_at: case.updated_at,
+        link: Some(Link::Card(LinkCard {
+            url: "https://example.com/".to_owned(),
+            title: String::new(),
+            site: "example.com".to_owned(),
+            picture: None,
+        })),
+    }
+    .encode();
+    sealed_payload(case, &payload)
+}
+
+/// `payload` sealed under the header of `case`, without checking it.
+fn sealed_payload(case: &SealCase, payload: &[u8]) -> Vec<u8> {
     seal_blob(
         header(case),
-        &payload,
+        payload,
         &book_key(case.book_key_version),
         &ENTRY_KEY,
         &ENTRY_KEY_NONCE,
@@ -539,6 +669,13 @@ fn open_entry_vectors() -> Vec<Value> {
         open_entry_vector(
             "The same Image listed twice in the payload",
             &same_image_twice(&SEAL_CASES[3]),
+            ENTRY_ID,
+            1,
+            "malformed",
+        ),
+        open_entry_vector(
+            "A Link card with an empty title in the payload",
+            &untitled_link_card(&SEAL_CASES[0]),
             ENTRY_ID,
             1,
             "malformed",

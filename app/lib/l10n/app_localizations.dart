@@ -195,17 +195,47 @@ abstract class AppLocalizations {
   /// **'{date}, no Entry'**
   String timelineStripNoEntry(String date);
 
-  /// Settings category with App lock and Lock again, and the title of its page.
+  /// Settings category with App lock, Lock again, and Link previews, and the title of its page.
   ///
   /// In en, this message translates to:
-  /// **'Security'**
+  /// **'Security & privacy'**
   String get settingsSecurity;
 
-  /// Under Security in Settings: what its page holds.
+  /// Under Security & privacy in Settings: what its page holds.
   ///
   /// In en, this message translates to:
-  /// **'App lock, lock again'**
+  /// **'App lock, lock again, link previews'**
   String get settingsSecurityHint;
+
+  /// Switch on the Security & privacy page: whether the editor shows a card with the title and picture of an Entry's first link. On, the phone itself asks the link's site for them, once.
+  ///
+  /// In en, this message translates to:
+  /// **'Link previews'**
+  String get linkPreviews;
+
+  /// Under Link previews in Settings: what it shows, and that the phone asks the site directly, with no server in between.
+  ///
+  /// In en, this message translates to:
+  /// **'Title and picture of the first link, taken by the phone itself'**
+  String get linkPreviewsHint;
+
+  /// Spoken label of the × on the link preview card in the editor. Removing it keeps the link in the text, and no card comes back for that link.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove link preview'**
+  String get removeLinkCard;
+
+  /// Spoken hint of the link preview card: tapping it opens the link in the browser.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in the browser'**
+  String get openLinkCardHint;
+
+  /// Snackbar when tapping a link preview card finds no browser on the device.
+  ///
+  /// In en, this message translates to:
+  /// **'No browser to open the link'**
+  String get linkNoBrowser;
 
   /// Settings row with a switch: App lock asks for the device's own lock before Kronoer opens.
   ///

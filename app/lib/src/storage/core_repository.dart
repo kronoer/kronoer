@@ -337,6 +337,7 @@ class CoreRepository
     required String text,
     DateTime? dateTime,
     List<NewImage> images = const [],
+    EntryLink? link,
   }) async {
     final item = await _store.saveEntry(
       draft: EntryDraftItem(
@@ -344,6 +345,7 @@ class CoreRepository
         date: formatEntryDate(dateTime ?? _clock()),
         text: text,
         images: images.map(_imageDraft).toList(),
+        link: _linkItem(link),
       ),
     );
     return _entry(item);
@@ -362,6 +364,7 @@ class CoreRepository
               in images ?? entry.imageIds.map(KeptImage.new))
             _imageDraft(image),
         ],
+        link: _linkItem(entry.link),
       ),
     );
     return _entry(item);
@@ -452,5 +455,24 @@ class CoreRepository
     createdAt: DateTime.fromMillisecondsSinceEpoch(item.createdAt),
     updatedAt: DateTime.fromMillisecondsSinceEpoch(item.updatedAt),
     starred: item.starred,
+    link: switch (item.link) {
+      null => null,
+      LinkItem(:final url, card: null) => RemovedLink(url),
+      LinkItem(:final url, card: final card?) => LinkCard(
+        url: url,
+        title: card.title,
+        site: card.site,
+        picture: card.picture,
+      ),
+    },
   );
+
+  static LinkItem? _linkItem(EntryLink? link) => switch (link) {
+    null => null,
+    RemovedLink(:final url) => LinkItem(url: url),
+    LinkCard(:final url, :final title, :final site, :final picture) => LinkItem(
+      url: url,
+      card: LinkCardItem(title: title, site: site, picture: picture),
+    ),
+  };
 }

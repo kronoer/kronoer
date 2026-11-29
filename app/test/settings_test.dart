@@ -95,7 +95,7 @@ void main() {
       await openSettings(tester);
 
       final rows = [
-        ('Security', 'App lock, lock again'),
+        ('Security & privacy', 'App lock, lock again, link previews'),
         ('Theme', 'Follow system'),
         ('Language', 'Follow device · English'),
         ('Notifications', 'Writing reminder, time, sound, vibration'),
@@ -119,7 +119,7 @@ void main() {
       await openSettings(tester);
 
       for (final (title, page) in [
-        ('Security', SecuritySettingsScreen),
+        ('Security & privacy', SecuritySettingsScreen),
         ('Notifications', NotificationSettingsScreen),
         ('Data', DataSettingsScreen),
         ('About', AboutScreen),
@@ -133,7 +133,7 @@ void main() {
 
     testWidgets('Lock again is disabled while App lock is off', (tester) async {
       await openSettings(tester);
-      await tapAndSettle(tester, find.text('Security'));
+      await tapAndSettle(tester, find.text('Security & privacy'));
 
       expect(row(tester, 'App lock').enabled, isTrue);
       expect(row(tester, 'Lock again').enabled, isFalse);
@@ -313,7 +313,7 @@ void main() {
       tester,
     ) async {
       await openSettings(tester);
-      await tapAndSettle(tester, find.text('Security'));
+      await tapAndSettle(tester, find.text('Security & privacy'));
 
       final row = find.widgetWithText(ListTile, 'App lock');
       // The title with the hint under it.

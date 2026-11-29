@@ -32,6 +32,7 @@ enum KIcons {
   inboxArrowUp('inbox-arrow-up'),
   info('info'),
   keyRound('key-round'),
+  link('link'),
   lock('lock'),
   moreVertical('more-vertical'),
   pen('pen'),

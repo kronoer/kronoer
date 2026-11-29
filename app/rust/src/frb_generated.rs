@@ -3135,12 +3135,14 @@ impl SseDecode for crate::api::store::EntryDraftItem {
         let mut var_date = <String>::sse_decode(deserializer);
         let mut var_text = <String>::sse_decode(deserializer);
         let mut var_images = <Vec<crate::api::store::ImageDraftItem>>::sse_decode(deserializer);
+        let mut var_link = <Option<crate::api::store::LinkItem>>::sse_decode(deserializer);
         return crate::api::store::EntryDraftItem {
             id: var_id,
             book_id: var_bookId,
             date: var_date,
             text: var_text,
             images: var_images,
+            link: var_link,
         };
     }
 }
@@ -3156,6 +3158,7 @@ impl SseDecode for crate::api::store::EntryItem {
         let mut var_createdAt = <i64>::sse_decode(deserializer);
         let mut var_updatedAt = <i64>::sse_decode(deserializer);
         let mut var_starred = <bool>::sse_decode(deserializer);
+        let mut var_link = <Option<crate::api::store::LinkItem>>::sse_decode(deserializer);
         return crate::api::store::EntryItem {
             id: var_id,
             book_id: var_bookId,
@@ -3165,6 +3168,7 @@ impl SseDecode for crate::api::store::EntryItem {
             created_at: var_createdAt,
             updated_at: var_updatedAt,
             starred: var_starred,
+            link: var_link,
         };
     }
 }
@@ -3293,6 +3297,32 @@ impl SseDecode for crate::api::store::ImportedBookItem {
             added_entry_count: var_addedEntryCount,
             existing_entry_count: var_existingEntryCount,
             trashed_entry_count: var_trashedEntryCount,
+        };
+    }
+}
+
+impl SseDecode for crate::api::store::LinkCardItem {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_title = <String>::sse_decode(deserializer);
+        let mut var_site = <String>::sse_decode(deserializer);
+        let mut var_picture = <Option<Vec<u8>>>::sse_decode(deserializer);
+        return crate::api::store::LinkCardItem {
+            title: var_title,
+            site: var_site,
+            picture: var_picture,
+        };
+    }
+}
+
+impl SseDecode for crate::api::store::LinkItem {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_url = <String>::sse_decode(deserializer);
+        let mut var_card = <Option<crate::api::store::LinkCardItem>>::sse_decode(deserializer);
+        return crate::api::store::LinkItem {
+            url: var_url,
+            card: var_card,
         };
     }
 }
@@ -3484,6 +3514,39 @@ impl SseDecode for Option<i64> {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
             return Some(<i64>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::api::store::LinkCardItem> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::store::LinkCardItem>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::api::store::LinkItem> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::store::LinkItem>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<Vec<u8>> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<Vec<u8>>::sse_decode(deserializer));
         } else {
             return None;
         }
@@ -3996,6 +4059,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::store::EntryDraftItem {
             self.date.into_into_dart().into_dart(),
             self.text.into_into_dart().into_dart(),
             self.images.into_into_dart().into_dart(),
+            self.link.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -4023,6 +4087,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::store::EntryItem {
             self.created_at.into_into_dart().into_dart(),
             self.updated_at.into_into_dart().into_dart(),
             self.starred.into_into_dart().into_dart(),
+            self.link.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -4194,6 +4259,46 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::store::ImportedBookItem>
     for crate::api::store::ImportedBookItem
 {
     fn into_into_dart(self) -> crate::api::store::ImportedBookItem {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::store::LinkCardItem {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.title.into_into_dart().into_dart(),
+            self.site.into_into_dart().into_dart(),
+            self.picture.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::store::LinkCardItem
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::store::LinkCardItem>
+    for crate::api::store::LinkCardItem
+{
+    fn into_into_dart(self) -> crate::api::store::LinkCardItem {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::store::LinkItem {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.url.into_into_dart().into_dart(),
+            self.card.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::store::LinkItem {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::store::LinkItem>
+    for crate::api::store::LinkItem
+{
+    fn into_into_dart(self) -> crate::api::store::LinkItem {
         self
     }
 }
@@ -4533,6 +4638,7 @@ impl SseEncode for crate::api::store::EntryDraftItem {
         <String>::sse_encode(self.date, serializer);
         <String>::sse_encode(self.text, serializer);
         <Vec<crate::api::store::ImageDraftItem>>::sse_encode(self.images, serializer);
+        <Option<crate::api::store::LinkItem>>::sse_encode(self.link, serializer);
     }
 }
 
@@ -4547,6 +4653,7 @@ impl SseEncode for crate::api::store::EntryItem {
         <i64>::sse_encode(self.created_at, serializer);
         <i64>::sse_encode(self.updated_at, serializer);
         <bool>::sse_encode(self.starred, serializer);
+        <Option<crate::api::store::LinkItem>>::sse_encode(self.link, serializer);
     }
 }
 
@@ -4640,6 +4747,23 @@ impl SseEncode for crate::api::store::ImportedBookItem {
         <u32>::sse_encode(self.added_entry_count, serializer);
         <u32>::sse_encode(self.existing_entry_count, serializer);
         <u32>::sse_encode(self.trashed_entry_count, serializer);
+    }
+}
+
+impl SseEncode for crate::api::store::LinkCardItem {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.title, serializer);
+        <String>::sse_encode(self.site, serializer);
+        <Option<Vec<u8>>>::sse_encode(self.picture, serializer);
+    }
+}
+
+impl SseEncode for crate::api::store::LinkItem {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.url, serializer);
+        <Option<crate::api::store::LinkCardItem>>::sse_encode(self.card, serializer);
     }
 }
 
@@ -4797,6 +4921,36 @@ impl SseEncode for Option<i64> {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <i64>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::api::store::LinkCardItem> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::store::LinkCardItem>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::api::store::LinkItem> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::store::LinkItem>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<Vec<u8>> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <Vec<u8>>::sse_encode(value, serializer);
         }
     }
 }

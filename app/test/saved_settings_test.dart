@@ -171,6 +171,14 @@ void main() {
       expect(saved.appLock.suggested, isFalse);
       expect(saved.updateCheck, const UpdateCheck());
       expect(saved.updateCheck.on, isTrue);
+      expect(saved.linkPreviews, isTrue);
+    });
+
+    test('Link previews off is saved and read back', () async {
+      await saveLinkPreviews(preferences, false);
+      expect((await SavedSettings.load(preferences)).linkPreviews, isFalse);
+      await saveLinkPreviews(preferences, true);
+      expect((await SavedSettings.load(preferences)).linkPreviews, isTrue);
     });
 
     test('unknown or wrongly typed values give the defaults', () async {
@@ -190,6 +198,7 @@ void main() {
             'update_checked': 'yesterday',
             'update_found': 'next',
             'update_later': 2,
+            'link_previews': 'no',
           });
       final saved = await SavedSettings.load(SharedPreferencesAsync());
 
@@ -200,6 +209,7 @@ void main() {
       expect(saved.lastEntryCreated, isNull);
       expect(saved.appLock, const AppLockSettings());
       expect(saved.updateCheck, const UpdateCheck());
+      expect(saved.linkPreviews, isTrue);
     });
 
     test('saved values are read back', () async {

@@ -14,7 +14,7 @@ use kronoer_core::store::{
     self, Change, DeviceError, EntryCursor, EntryOrder, ExportSummary, ImageInput, ImportProgress,
     ImportSummary, Store, StoreError, TrashContent,
 };
-use kronoer_core::{EntryDate, Id, ImageVariant, MasterKey};
+use kronoer_core::{EntryDate, Id, ImageVariant, Link, LinkCard, MasterKey};
 
 use crate::frb_generated::StreamSink;
 
@@ -725,6 +725,7 @@ impl CoreStore {
                     }),
                 })
                 .collect::<Result<_, _>>()?,
+            link: draft.link.map(Link::from),
         };
         Ok(self.store.save_entry(draft)?.into())
     }
@@ -992,6 +993,57 @@ pub struct EntryItem {
     pub updated_at: i64,
     /// Whether the user starred the Entry.
     pub starred: bool,
+    /// Its first link's Link card, or that the user removed it. Only [`CoreStore::get_entry`] and
+    /// [`CoreStore::save_entry`] have it: in lists and search results it is null.
+    pub link: Option<LinkItem>,
+}
+
+/// What an Entry holds about its first link.
+pub struct LinkItem {
+    /// The link, as written in the Entry's text.
+    pub url: String,
+    /// Its Link card, or null when the user removed it.
+    pub card: Option<LinkCardItem>,
+}
+
+/// The page a link leads to, as the phone took it once.
+pub struct LinkCardItem {
+    /// Never empty.
+    pub title: String,
+    /// The site's name, or its domain. It may be empty.
+    pub site: String,
+    /// A JPEG without metadata, or null when the page has no picture.
+    pub picture: Option<Vec<u8>>,
+}
+
+impl From<Link> for LinkItem {
+    fn from(link: Link) -> LinkItem {
+        match link {
+            Link::Card(card) => LinkItem {
+                url: card.url,
+                card: Some(LinkCardItem {
+                    title: card.title,
+                    site: card.site,
+                    picture: card.picture,
+                }),
+            },
+            Link::Removed { url } => LinkItem { url, card: None },
+        }
+    }
+}
+
+impl From<LinkItem> for Link {
+    fn from(link: LinkItem) -> Link {
+        match link.card {
+            Some(card) => Link::Card(LinkCard {
+                url: link.url,
+                title: card.title,
+                site: card.site,
+                picture: card.picture,
+            }),
+            None => Link::Removed { url: link.url },
+        }
+    }
 }
 
 impl From<store::StoredEntry> for EntryItem {
@@ -1005,6 +1057,7 @@ impl From<store::StoredEntry> for EntryItem {
             created_at: entry.created_at,
             updated_at: entry.updated_at,
             starred: entry.starred,
+            link: entry.link.map(LinkItem::from),
         }
     }
 }
@@ -1052,6 +1105,8 @@ pub struct EntryDraftItem {
     pub date: String,
     pub text: String,
     pub images: Vec<ImageDraftItem>,
+    /// Its first link's Link card, or that the user removed it; null when it has neither.
+    pub link: Option<LinkItem>,
 }
 
 /// One Image of an Entry being saved: an Image it already has, by `id`, or a new one from its

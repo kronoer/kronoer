@@ -21,10 +21,16 @@ pub(super) struct Migration {
 /// One migration per schema version, in order. Migration `i` takes the database from version `i`
 /// to version `i + 1`; its SQL is the file in `migrations/` numbered `i + 1`. Never change a
 /// migration once it has shipped; add a new one.
-pub(super) const MIGRATIONS: &[Migration] = &[Migration {
-    sql: include_str!("migrations/00001_init.sql"),
-    with_keys: None,
-}];
+pub(super) const MIGRATIONS: &[Migration] = &[
+    Migration {
+        sql: include_str!("migrations/00001_init.sql"),
+        with_keys: None,
+    },
+    Migration {
+        sql: include_str!("migrations/00002_link_card_search.sql"),
+        with_keys: None,
+    },
+];
 
 /// The schema version this crate writes.
 pub(crate) const VERSION: u32 = MIGRATIONS.len() as u32;

@@ -70,13 +70,33 @@
             }
         }
     },
-    "settingsSecurity": "Security",
+    "settingsSecurity": "Security & privacy",
     "@settingsSecurity": {
-        "description": "Settings category with App lock and Lock again, and the title of its page."
+        "description": "Settings category with App lock, Lock again, and Link previews, and the title of its page."
     },
-    "settingsSecurityHint": "App lock, lock again",
+    "settingsSecurityHint": "App lock, lock again, link previews",
     "@settingsSecurityHint": {
-        "description": "Under Security in Settings: what its page holds."
+        "description": "Under Security & privacy in Settings: what its page holds."
+    },
+    "linkPreviews": "Link previews",
+    "@linkPreviews": {
+        "description": "Switch on the Security & privacy page: whether the editor shows a card with the title and picture of an Entry's first link. On, the phone itself asks the link's site for them, once."
+    },
+    "linkPreviewsHint": "Title and picture of the first link, taken by the phone itself",
+    "@linkPreviewsHint": {
+        "description": "Under Link previews in Settings: what it shows, and that the phone asks the site directly, with no server in between."
+    },
+    "removeLinkCard": "Remove link preview",
+    "@removeLinkCard": {
+        "description": "Spoken label of the × on the link preview card in the editor. Removing it keeps the link in the text, and no card comes back for that link."
+    },
+    "openLinkCardHint": "Open in the browser",
+    "@openLinkCardHint": {
+        "description": "Spoken hint of the link preview card: tapping it opens the link in the browser."
+    },
+    "linkNoBrowser": "No browser to open the link",
+    "@linkNoBrowser": {
+        "description": "Snackbar when tapping a link preview card finds no browser on the device."
     },
     "appLock": "App lock",
     "@appLock": {

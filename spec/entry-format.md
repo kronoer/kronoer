@@ -1,7 +1,7 @@
 # Entry format
 
 Status: Draft
-Version: 0.7
+Version: 0.8
 
 This document defines how Kronoer stores an Entry, its Images, its Book, and the user's stars and Book locks, and the keys that protect them: the bytes written on the device and, with sync, sent to the server unchanged. The reference implementation is `core/`.
 
@@ -17,6 +17,7 @@ This document defines how Kronoer stores an Entry, its Images, its Book, and the
 - **Lock record**: the bytes that hold one Locked Book, sealed with a subkey of the user's master key.
 
 - **Entry**: one piece of writing in a Book: plain text plus attached Images.
+- **Link card**: what an Entry holds about the first link in its text: the page's title, the site's name, and a small picture, taken once from the page. It is not an Image.
 - **Book**: a named collection of Entries, personal or shared.
 - **Text style**: a mark in an Entry's text that changes how part of it looks when shown. See [Text styles](#text-styles).
 - **Image**: a picture attached to an Entry. It is stored as two Image blobs: the **full** image and a **thumbnail**.
@@ -208,6 +209,18 @@ entry-payload = [
   images: [* image-ref],
   created-at: time,
   updated-at: time,
+  ? link: link-card / removed-link,
+]
+
+link-card = [
+  url: tstr,
+  title: tstr,
+  site: tstr,
+  picture: bstr / null,
+]
+
+removed-link = [
+  url: tstr,
 ]
 
 image-ref = [
@@ -226,6 +239,18 @@ image-ref = [
 - `images` lists the Images attached to the Entry, in the order they are shown. It MAY be empty. No two references in it have the same `image-id`.
 - `image-key` is the Image's Image key, and `full-hash` and `thumbnail-hash` are `Hash` of the Image's full and thumbnail blobs. See [Image](#image).
 - `created-at` is when the Entry was first written, and `updated-at` is when it was last changed.
+- `link` is about the first link in `text`. It is absent when the Entry has no Link card and the user removed none: a writer then writes a payload of four items, and with `link`, five. See [Link card](#link-card).
+
+### Link card
+
+A `link-card` is the Link card of the link `url`, and a `removed-link` says the user removed the card for `url`, so that none is taken for it again. Either is kept as long as `url` is the first link in `text`; a writer drops it, or replaces it, once the first link changes.
+
+- `url` is the link as written in `text`, in UTF-8. It MUST NOT be empty.
+- `title` is the page's title, in UTF-8. It MUST NOT be empty: a page without a title gets no Link card.
+- `site` is the site's name, or its domain when the page gives none. It MAY be empty.
+- `picture` is the bytes of an image file shown with the card, or `null` when there is none. As with an Image, this document does not fix its file type or size, and a reader does not look inside the bytes to open the Entry. Kronoer writes a JPEG at most 600 pixels on its longest side, without metadata.
+
+The writer takes the card once, from the page `url` leads to, and seals it in the payload with the rest of the Entry. A reader shows it as it is stored: opening or showing an Entry never needs the network. How the card is taken is outside this document.
 
 ### Text styles
 
@@ -267,7 +292,7 @@ Using a different context for each keeps a sealed Entry key from being accepted 
 
 To seal an Entry with a Book key, a writer:
 
-1. Checks that the Entry date is valid, that the Entry's Book ID is the Book of the Book key, and that no Image is listed twice.
+1. Checks that the Entry date is valid, that the Entry's Book ID is the Book of the Book key, that no Image is listed twice, and that a `link` has a `url` and, for a Link card, a `title`.
 2. Makes a new random Entry key, a random `entry-key-nonce`, and a random `payload-nonce`. A writer MUST NOT reuse an Entry key, even when sealing a new version of the same Entry.
 3. Encodes `entry-header` and `entry-payload`.
 4. Computes `sealed-entry-key = Seal(Book key, entry-key-nonce, Entry key, AAD("kronoer/v1/entry-key"))`.
@@ -283,7 +308,7 @@ A reader opens an Entry blob with the Entry ID it expects (the one under which i
 3. Checks that `entry-id` is the expected Entry ID, that `book-id` is the Book of the Book key, and that `book-key-version` is the version of the Book key.
 4. Computes the Entry key as `Open(Book key, entry-key-nonce, sealed-entry-key, AAD("kronoer/v1/entry-key"))`.
 5. Computes the payload as `Open(Entry key, payload-nonce, sealed-payload, AAD("kronoer/v1/entry-payload"))`.
-6. Decodes `entry-payload` with the same strictness as step 1, rejecting a payload that lists the same `image-id` twice.
+6. Decodes `entry-payload` with the same strictness as step 1, rejecting a payload that lists the same `image-id` twice, or whose `link` has an empty `url` or an empty `title`.
 
 If any step fails, the reader MUST stop and MUST NOT return any part of the Entry.
 
@@ -528,7 +553,8 @@ If any step fails, the reader MUST stop and MUST NOT return any part of the reco
 - **Swapped Entries.** The header is authenticated by both encryptions, and a reader checks the Entry ID, Book ID, and Book key version against what it expects. A storage layer or server that hands back another Entry's blob, from the same Book or another, is detected.
 - **Older versions.** A storage layer or server can hand back an older blob of the same Entry, an older Book record of the same Book (showing a name it had before), or a wrapped Book key of an older version of the same Book (after which Entries sealed with the newer version fail with `wrong-key-version`). This format does not detect any of these. The sync protocol has to.
 - **Swapped or changed Images.** An Entry's payload is authenticated, so its Image references, their order, and their hashes cannot be changed without the Book key. Each reference pins its two blobs by hash, so a storage layer or server that hands back another Image's blob, the other variant, an older blob, or a changed one is detected before decryption. The hash also commits to the Image key, which XChaCha20-Poly1305 alone does not do.
-- **Readable metadata.** The header is not encrypted: anyone who holds a blob sees the Entry ID, Book ID, Book key version, and Entry date. The size of `sealed-payload` reveals the approximate length of the text, and its number of Images. An Image blob shows only its Image ID; which Entry holds it is inside the encrypted payload, though how blobs are stored or synced may still reveal it. The size of an Image blob reveals the size of the image file.
+- **Readable metadata.** The header is not encrypted: anyone who holds a blob sees the Entry ID, Book ID, Book key version, and Entry date. The size of `sealed-payload` reveals the approximate length of the text, its number of Images, and whether it has a Link card with a picture, whose bytes are inside it. An Image blob shows only its Image ID; which Entry holds it is inside the encrypted payload, though how blobs are stored or synced may still reveal it. The size of an Image blob reveals the size of the image file.
+- **Link cards.** A Link card is sealed like the rest of the payload, so it reveals nothing the payload does not. Taking it does: the site `url` leads to sees a request from the writer's device, as when the link is opened. A reader never takes a card again, so reading an Entry tells no site anything.
 - **No signatures.** Anyone who holds a Book key can write a valid Entry for that Book. For a personal Book that is only its owner. Signatures arrive with shared Books.
 - **Nonces.** Each Entry key seals one payload, each Image key seals two blobs, and nonces are 24 random bytes, so nonce reuse is not a practical risk. A Book key and the wrapping subkey seal many items, which 24-byte random nonces also allow.
 - **One key, one purpose.** The master key only feeds HKDF, and every subkey has its own label, so a key made for one purpose never opens data of another. A wrong master key, or a wrapped Book key moved to another Book, fails to unwrap.
@@ -541,7 +567,7 @@ If any step fails, the reader MUST stop and MUST NOT return any part of the reco
 
 [`test-vectors/entry-format.json`](test-vectors/entry-format.json) holds vectors for this document, following the [test vector conventions](test-vectors/README.md):
 
-- A **seal-entry** vector gives every input, including the Entry key, both nonces, and the Image references, and the expected `header`, `payload` (the encoded `entry-payload` before encryption), and `blob`. Sealing with those inputs MUST produce exactly `blob`, and opening `blob` MUST give back the inputs.
+- A **seal-entry** vector gives every input, including the Entry key, both nonces, the Image references, and the `link` (`null` when there is none; `card` is `null` for a `removed-link`, and a card's `picture` is hex or `null`), and the expected `header`, `payload` (the encoded `entry-payload` before encryption), and `blob`. Sealing with those inputs MUST produce exactly `blob`, and opening `blob` MUST give back the inputs.
 - An **open-entry** vector gives a `blob`, the Book key and its Book ID and version, the expected Entry ID, and the expected `error` code. Opening MUST fail with that error.
 - A **seal-image** vector gives every input, including the Image ID, the Image key, both nonces, and the image bytes, and the expected `header`, both blobs, and both hashes. Sealing with those inputs MUST produce exactly those blobs, and opening each blob MUST give back its image bytes.
 - An **open-image** vector gives a `blob`, an Image reference, the expected variant, and the expected `error` code. Opening MUST fail with that error. Some of these references pin a blob that a writer would never produce, so that a vector can reach the checks after the hash.
@@ -558,6 +584,8 @@ If any step fails, the reader MUST stop and MUST NOT return any part of the reco
 - An **open-lock-record** vector gives a `blob`, a master key, and the expected `error` code. Opening MUST fail with that error.
 
 ## Changes
+
+- 0.8 (2026-11-29): Link cards. `entry-payload` gains an optional fifth item, `link`: a `link-card` or a `removed-link`. A payload without one keeps its four items, so every Entry written before reads as before; a reader of 0.7 rejects an Entry with a Link card as `malformed`. `format-version` stays 1.
 
 - 0.7 (2026-11-24): Lock records. The Locked Book, the Lock record, the subkey labels `kronoer/v1/lock-record` and `kronoer/v1/lock-id`, and the vector kinds `lock-record-id`, `seal-lock-record`, and `open-lock-record`. `format-version` stays 1.
 

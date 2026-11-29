@@ -29,6 +29,7 @@ const names = [
   'inbox-arrow-up',
   'info',
   'key-round',
+  'link',
   'lock',
   'more-vertical',
   'pen',

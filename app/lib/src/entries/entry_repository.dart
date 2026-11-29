@@ -92,15 +92,17 @@ abstract interface class EntryRepository {
 
   Stream<Entry?> watchEntry(String id);
 
-  /// Creates an Entry with [images] in this order, and returns it as stored.
+  /// Creates an Entry with [images] in this order and [link], and returns it as
+  /// stored.
   Future<Entry> createEntry({
     required String bookId,
     required String text,
     DateTime? dateTime,
     List<NewImage> images = const [],
+    EntryLink? link,
   });
 
-  /// Saves [entry]'s text and date, and returns it as stored.
+  /// Saves [entry]'s text, date, and [Entry.link], and returns it as stored.
   ///
   /// With [images], the Entry holds those Images in that order: kept ones by
   /// ID, new ones from their bytes, and any other it had is deleted. Without,

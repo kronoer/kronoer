@@ -8,7 +8,7 @@ use zeroize::Zeroizing;
 use crate::aead::{self, NONCE_LEN, TAG_LEN};
 use crate::cbor::{self, WriteResult, Writer};
 use crate::keys::KEY_LEN;
-use crate::{BookKey, EntryDate, Error, Id, ImageRef, random};
+use crate::{BookKey, EntryDate, Error, Id, ImageRef, Link, random};
 
 /// The version of the data this crate writes and reads.
 pub const FORMAT_VERSION: u64 = 1;
@@ -18,7 +18,9 @@ const ENTRY_PAYLOAD_CONTEXT: &str = "kronoer/v1/entry-payload";
 
 const BLOB_LEN: u64 = 5;
 const HEADER_LEN: u64 = 5;
+/// A payload without a Link card has 4 items; one with it, 5.
 const PAYLOAD_LEN: u64 = 4;
+const PAYLOAD_WITH_LINK_LEN: u64 = 5;
 const SEALED_ENTRY_KEY_LEN: usize = KEY_LEN + TAG_LEN;
 
 /// One piece of writing in a Book, as it is before sealing and after opening.
@@ -38,12 +40,15 @@ pub struct Entry {
     pub created_at: i64,
     /// When the Entry was last changed, in milliseconds since the Unix epoch.
     pub updated_at: i64,
+    /// Its first link's Link card, or that the user removed it; `None` when it has neither.
+    pub link: Option<Link>,
 }
 
 /// Seals an Entry with its Book's key, using a new random Entry key.
 ///
 /// Fails with [`Error::WrongBook`] if the Entry belongs to another Book, and with
-/// [`Error::Malformed`] if it lists the same Image twice.
+/// [`Error::Malformed`] if it lists the same Image twice, or its link or its Link card's title
+/// is empty.
 pub fn seal_entry(entry: &Entry, book_key: &BookKey) -> Result<Vec<u8>, Error> {
     let entry_key = random::secret::<KEY_LEN>()?;
     let entry_key_nonce = random::bytes::<NONCE_LEN>()?;
@@ -100,6 +105,7 @@ pub fn open_entry(blob: &[u8], entry_id: Id, book_key: &BookKey) -> Result<Entry
         images: payload.images.into_owned(),
         created_at: payload.created_at,
         updated_at: payload.updated_at,
+        link: payload.link,
     })
 }
 
@@ -114,7 +120,7 @@ pub(crate) fn seal_entry_with(
     if entry.book_id != book_key.book_id() {
         return Err(Error::WrongBook);
     }
-    if has_duplicate_image(&entry.images) {
+    if has_duplicate_image(&entry.images) || entry.link.as_ref().is_some_and(|l| !l.is_valid()) {
         return Err(Error::Malformed);
     }
     let header = Header {
@@ -128,6 +134,7 @@ pub(crate) fn seal_entry_with(
         images: Cow::Borrowed(&entry.images),
         created_at: entry.created_at,
         updated_at: entry.updated_at,
+        link: entry.link.clone(),
     }
     .encode();
 
@@ -297,26 +304,37 @@ pub(crate) struct Payload<'a> {
     pub(crate) images: Cow<'a, [ImageRef]>,
     pub(crate) created_at: i64,
     pub(crate) updated_at: i64,
+    pub(crate) link: Option<Link>,
 }
 
 impl<'a> Payload<'a> {
     /// The encoded payload, wiped from memory when dropped. It holds the Image keys.
     pub(crate) fn encode(&self) -> Zeroizing<Vec<u8>> {
         Zeroizing::new(cbor::encode(|w| {
-            w.array(PAYLOAD_LEN)?
+            let len = match self.link {
+                Some(_) => PAYLOAD_WITH_LINK_LEN,
+                None => PAYLOAD_LEN,
+            };
+            w.array(len)?
                 .str(self.text)?
                 .array(self.images.len() as u64)?;
             for image in self.images.iter() {
                 image.write(w)?;
             }
             w.i64(self.created_at)?.i64(self.updated_at)?;
+            if let Some(link) = &self.link {
+                link.write(w)?;
+            }
             Ok(())
         }))
     }
 
     fn decode(input: &'a [u8]) -> Result<Payload<'a>, Error> {
         let mut d = Decoder::new(input);
-        cbor::array_of(&mut d, PAYLOAD_LEN)?;
+        let len = cbor::array(&mut d)?;
+        if len != PAYLOAD_LEN && len != PAYLOAD_WITH_LINK_LEN {
+            return Err(Error::Malformed);
+        }
         let text = cbor::text(&mut d)?;
         let mut images = Vec::new();
         for _ in 0..cbor::array(&mut d)? {
@@ -327,6 +345,10 @@ impl<'a> Payload<'a> {
         }
         let created_at = cbor::int(&mut d)?;
         let updated_at = cbor::int(&mut d)?;
+        let link = match len {
+            PAYLOAD_WITH_LINK_LEN => Some(Link::read(&mut d)?),
+            _ => None,
+        };
         cbor::finish(&d, input)?;
 
         let payload = Payload {
@@ -334,6 +356,7 @@ impl<'a> Payload<'a> {
             images: Cow::Owned(images),
             created_at,
             updated_at,
+            link,
         };
         cbor::check_canonical(input, &payload.encode())?;
         Ok(payload)
@@ -357,6 +380,7 @@ mod tests {
             images: Vec::new(),
             created_at: 1_795_105_800_000,
             updated_at: 1_795_105_860_000,
+            link: None,
         }
     }
 
@@ -438,10 +462,51 @@ mod tests {
             images: Cow::Borrowed(&images),
             created_at: 0,
             updated_at: 0,
+            link: None,
         }
         .encode();
 
         assert!(matches!(Payload::decode(&payload), Err(Error::Malformed)));
+    }
+
+    #[test]
+    fn round_trips_a_link_card_and_a_removed_one() {
+        let key = book_key();
+        for link in [
+            Link::Card(crate::LinkCard {
+                url: "https://example.com/resep".to_owned(),
+                title: "Sambal matah".to_owned(),
+                site: "Example".to_owned(),
+                picture: Some(vec![0xff, 0xd8, 0xff, 0xd9]),
+            }),
+            Link::Removed {
+                url: "https://example.com/resep".to_owned(),
+            },
+        ] {
+            let entry = Entry {
+                link: Some(link),
+                ..entry(&key)
+            };
+            let blob = seal_entry(&entry, &key).unwrap();
+
+            assert_eq!(open_entry(&blob, entry.id, &key).unwrap(), entry);
+        }
+    }
+
+    #[test]
+    fn refuses_to_seal_a_card_without_a_title() {
+        let key = book_key();
+        let entry = Entry {
+            link: Some(Link::Card(crate::LinkCard {
+                url: "https://example.com".to_owned(),
+                title: String::new(),
+                site: String::new(),
+                picture: None,
+            })),
+            ..entry(&key)
+        };
+
+        assert_eq!(seal_entry(&entry, &key), Err(Error::Malformed));
     }
 
     #[test]

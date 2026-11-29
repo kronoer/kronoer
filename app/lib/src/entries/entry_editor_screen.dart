@@ -15,9 +15,13 @@ import 'package:kronoer/src/entries/photo_picker.dart';
 import 'package:kronoer/src/entries/text_style_editing.dart';
 import 'package:kronoer/src/entries/text_styles.dart';
 import 'package:kronoer/src/entries/time_taken.dart';
+import 'package:kronoer/src/links/first_link.dart';
+import 'package:kronoer/src/links/link_card_view.dart';
+import 'package:kronoer/src/links/link_fetcher.dart';
 import 'package:kronoer/src/reminder/writing_reminder.dart';
 import 'package:kronoer/src/router.dart';
 import 'package:kronoer/src/rust/api/store.dart' show countWords;
+import 'package:kronoer/src/settings/settings.dart';
 import 'package:kronoer/src/storage/storage.dart';
 import 'package:kronoer/src/theme/bottom_bar_style.dart';
 import 'package:kronoer/src/theme/tokens.dart';
@@ -32,6 +36,10 @@ const maxImages = 20;
 
 /// How long typing pauses before the Entry is saved.
 const autosaveDelay = Duration(milliseconds: 600);
+
+/// How long typing pauses before the first link's Link card is taken, so a
+/// link being typed is not asked for at every letter.
+const linkCardDelay = Duration(milliseconds: 800);
 
 /// One Image in the editor: stored already, or picked and maybe still being
 /// prepared.
@@ -100,8 +108,24 @@ class _EntryEditorScreenState extends ConsumerState<EntryEditorScreen> {
   late final TrashRepository _trash;
   late final DateTime Function() _clock = ref.read(clockProvider);
   late final WritingReminderNotifier _reminder;
+  late final LinkFetcher _linkFetcher;
   late final AppLifecycleListener _lifecycle;
   final _text = StyledTextController();
+  var _lastText = '';
+
+  /// What the Entry holds about its first link: its Link card, or that the
+  /// user removed it.
+  EntryLink? _link;
+
+  /// What the editor has for each link it has seen, so a link that comes
+  /// back gets it again without asking its site.
+  final _links = <String, EntryLink>{};
+
+  /// Links whose Link card could not be taken: they are asked again the
+  /// next time the editor opens, not while it is open.
+  final _linksFailed = <String>{};
+  String? _fetchingLink;
+  Timer? _linkDebounce;
 
   late DateTime _dateTime = _clock();
   var _images = <_EditorImage>[];
@@ -159,6 +183,8 @@ class _EntryEditorScreenState extends ConsumerState<EntryEditorScreen> {
     _trash = ref.read(trashRepositoryProvider);
     // Read now: an Entry can be created after the editor is gone.
     _reminder = ref.read(writingReminderProvider.notifier);
+    _linkFetcher = ref.read(linkFetcherProvider);
+    _text.addListener(_textChanged);
     final id = widget.entryId;
     if (id != null) {
       _loading = true;
@@ -208,6 +234,8 @@ class _EntryEditorScreenState extends ConsumerState<EntryEditorScreen> {
       case final entry:
         setState(() {
           _saved = entry;
+          _link = entry.link;
+          if (entry.link case final link?) _links[link.url] = link;
           _text.text = entry.text;
           _dateTime = entry.dateTime;
           _images = [for (final id in entry.imageIds) _EditorImage.stored(id)];
@@ -219,6 +247,8 @@ class _EntryEditorScreenState extends ConsumerState<EntryEditorScreen> {
   @override
   void dispose() {
     _debounce?.cancel();
+    _linkDebounce?.cancel();
+    _text.removeListener(_textChanged);
     _lifecycle.dispose();
     if (_leaving) {
       _text.dispose();
@@ -254,6 +284,60 @@ class _EntryEditorScreenState extends ConsumerState<EntryEditorScreen> {
     if (mounted) setState(() {});
   }
 
+  void _textChanged() {
+    // The listener also hears the caret move.
+    if (_text.text == _lastText) return;
+    _lastText = _text.text;
+    _linkDebounce?.cancel();
+    _linkDebounce = Timer(linkCardDelay, _checkLink);
+  }
+
+  /// Matches [_link] to the text's first link, from what the editor already
+  /// has for it, and gives that link.
+  String? _syncLink() {
+    final url = firstLink(_text.text);
+    if (_link?.url != url) _link = url == null ? null : _links[url];
+    return url;
+  }
+
+  /// Shows what the editor has for the first link, and takes its Link card
+  /// when it has nothing, Link previews are on, and it was not tried since
+  /// the editor opened.
+  void _checkLink() {
+    if (!mounted || _leaving) return;
+    final before = _link;
+    final url = _syncLink();
+    if (_link != before) setState(() {});
+    if (url == null || _link != null) return;
+    if (!ref.read(linkPreviewsProvider)) return;
+    if (url == _fetchingLink || _linksFailed.contains(url)) return;
+    unawaited(_fetchLink(url));
+  }
+
+  Future<void> _fetchLink(String url) async {
+    _fetchingLink = url;
+    final card = await _linkFetcher.fetch(url);
+    if (_fetchingLink == url) _fetchingLink = null;
+    if (card == null) {
+      // The link stays plain, without an error.
+      _linksFailed.add(url);
+      return;
+    }
+    _links[url] = card;
+    if (!mounted || _leaving || firstLink(_text.text) != url) return;
+    _link = card;
+    _changed();
+  }
+
+  /// Removes the Link card for good: the link stays in the text, and no card
+  /// is taken for it again.
+  void _removeLink() {
+    final link = _link;
+    if (link == null) return;
+    _link = _links[link.url] = RemovedLink(link.url);
+    _changed();
+  }
+
   /// Saves what changed, after any save still running.
   Future<void> _save() {
     _debounce?.cancel();
@@ -267,6 +351,7 @@ class _EntryEditorScreenState extends ConsumerState<EntryEditorScreen> {
     final images = _images.where((image) => image.isReady).toList();
     if (_text.text.trim().isEmpty && images.isEmpty) return;
     _dirty = false;
+    _syncLink();
 
     final drafts = [
       for (final image in images)
@@ -284,11 +369,12 @@ class _EntryEditorScreenState extends ConsumerState<EntryEditorScreen> {
           text: _text.text,
           dateTime: _dateTime,
           images: drafts.cast<NewImage>(),
+          link: _link,
         );
         unawaited(_reminder.entryCreated());
       } else {
         stored = await _entries.updateEntry(
-          saved.copyWith(text: _text.text, dateTime: _dateTime),
+          saved.copyWith(text: _text.text, dateTime: _dateTime, link: _link),
           images: drafts,
         );
       }
@@ -648,6 +734,8 @@ class _EntryEditorScreenState extends ConsumerState<EntryEditorScreen> {
               ),
             ),
           ),
+          if (_link case final LinkCard card)
+            LinkCardView(card: card, onRemove: _removeLink),
           if (_images.isNotEmpty || _waitingForPicker)
             _ImageRow(
               entryId: _saved?.id,

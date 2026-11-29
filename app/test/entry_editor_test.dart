@@ -35,6 +35,7 @@ class _FlakyStore extends InMemoryStore {
     required String text,
     DateTime? dateTime,
     List<NewImage> images = const [],
+    EntryLink? link,
     List<String> imageIds = const [],
   }) async {
     if (failSaving) throw StateError('disk full');
@@ -43,6 +44,7 @@ class _FlakyStore extends InMemoryStore {
       text: text,
       dateTime: dateTime,
       images: images,
+      link: link,
       imageIds: imageIds,
     );
   }
