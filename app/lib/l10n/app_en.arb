@@ -1487,6 +1487,10 @@
     "@moveTo": {
         "description": "Title of the page that lists the Books to move Entries to; tapping one moves them there at once."
     },
+    "saveTo": "Save to",
+    "@saveTo": {
+        "description": "Title of the page that opens when another app shares text or photos into Kronoer: New Book, then the Books (never Locked Books). Tapping one opens the editor with what was shared."
+    },
     "thisBook": "This Book",
     "@thisBook": {
         "description": "On the Move to page, next to the Book the Entries are in now, which cannot be picked."

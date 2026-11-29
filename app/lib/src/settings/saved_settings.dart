@@ -249,6 +249,35 @@ Future<void> saveLanguage(
 Future<void> saveHasStarted(SharedPreferencesAsync preferences) =>
     preferences.setBool(_Keys.hasStarted, true);
 
+/// Whether the user has gone past Welcome, as saved now: a share from
+/// another app runs beside the app's own screens and may have finished
+/// Welcome there. Null when it is not saved or cannot be read.
+Future<bool?> readHasStarted(SharedPreferencesAsync preferences) async {
+  try {
+    return await preferences.getBool(_Keys.hasStarted);
+  } on Object catch (error) {
+    debugPrint('A saved setting could not be read: $error');
+    return null;
+  }
+}
+
+/// When the last Entry was created, as saved now: a share from another app
+/// may have created one beside the app's own screens. Null when it is not
+/// saved or cannot be read.
+Future<DateTime?> readLastEntryCreated(
+  SharedPreferencesAsync preferences,
+) async {
+  try {
+    final created = await preferences.getInt(_Keys.lastEntryCreated);
+    return created == null
+        ? null
+        : DateTime.fromMillisecondsSinceEpoch(created);
+  } on Object catch (error) {
+    debugPrint('A saved setting could not be read: $error');
+    return null;
+  }
+}
+
 Future<void> saveWritingReminder(
   SharedPreferencesAsync preferences,
   WritingReminder reminder,

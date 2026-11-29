@@ -16,8 +16,11 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 
-/** A fragment activity: the system prompt for App lock needs one. */
-class MainActivity : FlutterFragmentActivity() {
+/**
+ * A fragment activity: the system prompt for App lock needs one. Open for [ShareActivity], which
+ * runs a share with the same channels.
+ */
+open class MainActivity : FlutterFragmentActivity() {
     private var reminderChannel: MethodChannel? = null
 
     /** The answer Dart waits for while the device asks to notify. */

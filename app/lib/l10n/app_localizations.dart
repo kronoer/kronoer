@@ -1772,6 +1772,12 @@ abstract class AppLocalizations {
   /// **'Move to'**
   String get moveTo;
 
+  /// Title of the page that opens when another app shares text or photos into Kronoer: New Book, then the Books (never Locked Books). Tapping one opens the editor with what was shared.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to'**
+  String get saveTo;
+
   /// On the Move to page, next to the Book the Entries are in now, which cannot be picked.
   ///
   /// In en, this message translates to:

@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kronoer/l10n/app_localizations.dart';
 import 'package:kronoer/src/books/book.dart';
-import 'package:kronoer/src/books/book_cover.dart';
+import 'package:kronoer/src/books/book_choice_tile.dart';
 import 'package:kronoer/src/books/book_providers.dart';
 import 'package:kronoer/src/storage/storage.dart';
 import 'package:kronoer/src/theme/tokens.dart';
@@ -80,18 +80,9 @@ class MoveTargetScreen extends ConsumerWidget {
           // The Book they are in fades whole: Cover, name, and label.
           return Opacity(
             opacity: here ? 0.38 : 1,
-            child: ListTile(
+            child: BookChoiceTile.book(
+              book,
               enabled: !here,
-              minTileHeight: 64,
-              contentPadding: const EdgeInsets.symmetric(horizontal: Space.xl),
-              horizontalTitleGap: Space.l,
-              leading: CoverThumbnail(book, width: 30, radius: 5),
-              title: Text(
-                book.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleMedium,
-              ),
               trailing: here
                   ? Text(
                       l10n.thisBook,

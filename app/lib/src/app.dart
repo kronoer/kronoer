@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:kronoer/l10n/app_localizations.dart';
 import 'package:kronoer/src/lock/lock_screen.dart';
 import 'package:kronoer/src/reminder/writing_reminder.dart';
@@ -24,6 +25,20 @@ class KronoerApp extends ConsumerWidget {
     // Started with the app too: Kronoer Preview's check for a new version.
     ref.listen(updateCheckProvider, (_, _) {});
 
+    return KronoerMaterialApp(router: ref.watch(routerProvider));
+  }
+}
+
+/// What every run of Kronoer shows its [router] in, the app's own and a
+/// share from another app: the theme, the languages, the system bars, and
+/// App lock over everything.
+class KronoerMaterialApp extends ConsumerWidget {
+  const KronoerMaterialApp({required this.router, super.key});
+
+  final GoRouter router;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp.router(
       title: 'Kronoer',
       theme: buildTheme(lightColorScheme),
@@ -35,7 +50,7 @@ class KronoerApp extends ConsumerWidget {
         ...GlobalMaterialLocalizations.delegates,
       ],
       supportedLocales: AppLocalizations.supportedLocales,
-      routerConfig: ref.watch(routerProvider),
+      routerConfig: router,
       builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
         value: systemBarsFor(Theme.of(context).colorScheme),
         child: BoldTextTheme(child: AppLockGate(child: child!)),

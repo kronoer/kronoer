@@ -1148,6 +1148,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moveTo => 'Move to';
 
   @override
+  String get saveTo => 'Save to';
+
+  @override
   String get thisBook => 'This Book';
 
   @override

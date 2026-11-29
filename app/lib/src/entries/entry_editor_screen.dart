@@ -65,6 +65,9 @@ class EntryEditorScreen extends ConsumerStatefulWidget {
     required this.bookId,
     this.entryId,
     this.isFirst = false,
+    this.initialText = '',
+    this.initialPhotos = const [],
+    this.onClosed,
     super.key,
   });
 
@@ -75,6 +78,16 @@ class EntryEditorScreen extends ConsumerStatefulWidget {
 
   /// The very first Entry, right after Welcome: it gets its own placeholder.
   final bool isFirst;
+
+  /// What a new Entry starts with, as when another app shares into
+  /// Kronoer. It is saved as if typed and picked; the photos go through
+  /// the same preparing as picked ones, and at most [maxImages] are kept.
+  final String initialText;
+  final List<PickedPhoto> initialPhotos;
+
+  /// Called instead of going to another screen once the editor has saved
+  /// and closes: a share goes back to the app that shared.
+  final VoidCallback? onClosed;
 
   @override
   ConsumerState<EntryEditorScreen> createState() => _EntryEditorScreenState();
@@ -150,7 +163,24 @@ class _EntryEditorScreenState extends ConsumerState<EntryEditorScreen> {
     if (id != null) {
       _loading = true;
       _load(id);
+    } else {
+      _start();
     }
+  }
+
+  /// Fills a new Entry with [EntryEditorScreen.initialText] and
+  /// [EntryEditorScreen.initialPhotos], to be saved as if typed and picked.
+  void _start() {
+    if (widget.initialText.isNotEmpty) {
+      _text.text = widget.initialText;
+      _dirty = true;
+      _debounce = Timer(autosaveDelay, _save);
+    }
+    final photos = widget.initialPhotos;
+    for (final photo in photos.skip(maxImages)) {
+      unawaited(photo.discard());
+    }
+    _addPicked(photos.take(maxImages));
   }
 
   Future<void> _load(String id) async {
@@ -347,7 +377,9 @@ class _EntryEditorScreenState extends ConsumerState<EntryEditorScreen> {
     }
     if (!mounted) return;
 
-    if (widget.entryId != null) {
+    if (widget.onClosed case final closed?) {
+      closed();
+    } else if (widget.entryId != null) {
       closeEntryScreens(context, widget.bookId, screens: saved == null ? 2 : 1);
     } else if (saved != null && done) {
       context.go(Routes.entry(widget.bookId, saved.id));
@@ -444,8 +476,14 @@ class _EntryEditorScreenState extends ConsumerState<EntryEditorScreen> {
       photos.take(room).forEach((photo) => unawaited(photo.discard()));
       return;
     }
+    _addPicked(photos.take(room));
+    setState(() {});
+  }
+
+  /// Adds [photos] after the Images there are, each prepared on its own.
+  void _addPicked(Iterable<PickedPhoto> photos) {
     final prepare = ref.read(imageProcessorProvider);
-    for (final photo in photos.take(room)) {
+    for (final photo in photos) {
       final image = _EditorImage.picked();
       _images = [..._images, image];
       late final Future<void> work;
@@ -456,7 +494,6 @@ class _EntryEditorScreenState extends ConsumerState<EntryEditorScreen> {
       ).whenComplete(() => _preparing.remove(work));
       _preparing.add(work);
     }
-    setState(() {});
   }
 
   /// Prepares a picked photo, then deletes the file it came in.
@@ -503,6 +540,11 @@ class _EntryEditorScreenState extends ConsumerState<EntryEditorScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
+          // Opened from a share, the editor is the only page: back still
+          // leaves it.
+          leading: (ModalRoute.of(context)?.impliesAppBarDismissal ?? false)
+              ? null
+              : BackButton(onPressed: () => _leave(done: false)),
           titleSpacing: 0,
           title: Text(
             book?.name ?? '',

@@ -87,9 +87,12 @@ class _BookNamePageState extends State<_BookNamePage> {
   }
 }
 
-/// Creates a Book and opens it.
+/// Creates a Book and opens it, or goes where [next] says.
 class CreateBookScreen extends ConsumerWidget {
-  const CreateBookScreen({super.key});
+  const CreateBookScreen({this.next = Routes.book, super.key});
+
+  /// Where to go once the Book is created, given its ID.
+  final String Function(String bookId) next;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -102,7 +105,7 @@ class CreateBookScreen extends ConsumerWidget {
         final book = await ref.read(bookRepositoryProvider).createBook(name);
         if (!context.mounted) return;
 
-        context.go(Routes.book(book.id));
+        context.go(next(book.id));
       },
     );
   }

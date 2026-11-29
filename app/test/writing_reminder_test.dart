@@ -12,6 +12,9 @@ import 'package:kronoer/src/storage/storage.dart';
 import 'package:kronoer/src/ui/icons.dart';
 import 'package:kronoer/src/welcome/has_started.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 /// A device that records what is scheduled and answers as told.
 class FakeReminderPlatform implements ReminderPlatform {
@@ -190,9 +193,12 @@ void main() {
       WritingReminder reminder = const WritingReminder(),
       DateTime? lastEntryCreated,
       LanguageChoice language = LanguageChoice.english,
+      SharedPreferencesAsync? preferences,
     }) {
       final container = ProviderContainer(
         overrides: [
+          if (preferences != null)
+            preferencesProvider.overrideWithValue(preferences),
           reminderPlatformProvider.overrideWithValue(platform),
           clockProvider.overrideWithValue(() => now),
           savedSettingsProvider.overrideWithValue(
@@ -270,6 +276,25 @@ void main() {
         lastEntryCreated: DateTime(2026, 11, 23, 7),
       );
       await c.read(writingReminderProvider.notifier).sync();
+      expect(platform.scheduled?.first, DateTime(2026, 11, 24, 20));
+    });
+
+    test('an Entry a share saved meanwhile keeps today skipped', () async {
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.empty();
+      final preferences = SharedPreferencesAsync();
+      final c = container(
+        reminder: const WritingReminder(on: true, skipIfWritten: true),
+        preferences: preferences,
+      );
+      final notifier = c.read(writingReminderProvider.notifier);
+      await notifier.sync();
+      expect(platform.scheduled?.first, DateTime(2026, 11, 23, 20));
+
+      // A share from another app runs in an engine of its own.
+      await saveLastEntryCreated(preferences, DateTime(2026, 11, 23, 8));
+      await notifier.sync();
+
       expect(platform.scheduled?.first, DateTime(2026, 11, 24, 20));
     });
 

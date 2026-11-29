@@ -15,6 +15,11 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 /// On Android the store lives in the app's files directory and the wrapped master key in its
 /// `no_backup` directory; the first launch makes the master key. Other platforms are not
 /// supported yet.
+///
+/// Every call in a process gives the same store: the app's own screens and a share from another
+/// app run in two Flutter engines, and they must share one database connection, one image
+/// folder, and one set of listeners, so each hears the other's changes. A failed open is not
+/// kept; the next call tries again.
 Future<CoreStore> openDeviceStore() =>
     RustLib.instance.api.crateApiStoreOpenDeviceStore();
 

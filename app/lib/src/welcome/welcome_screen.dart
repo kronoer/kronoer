@@ -15,7 +15,18 @@ import 'package:vector_graphics/vector_graphics.dart';
 /// editor for its first Entry. "Have an archive? Import" opens the Import page
 /// instead, for someone moving to a new phone.
 class WelcomeScreen extends ConsumerStatefulWidget {
-  const WelcomeScreen({super.key});
+  const WelcomeScreen({
+    this.next = Routes.firstEntry,
+    this.canImport = true,
+    super.key,
+  });
+
+  /// Where "Let's start writing" goes, given the first Book's ID.
+  final String Function(String bookId) next;
+
+  /// Whether "Have an archive? Import" shows; not in a share from another
+  /// app, which has nowhere to import to.
+  final bool canImport;
 
   @override
   ConsumerState<WelcomeScreen> createState() => _WelcomeScreenState();
@@ -33,7 +44,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     final book = await ref.read(bookRepositoryProvider).createBook(name);
 
     ref.read(hasStartedProvider.notifier).markStarted();
-    router.go(Routes.firstEntry(book.id));
+    router.go(widget.next(book.id));
   }
 
   @override
@@ -114,31 +125,37 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                 onPressed: _starting ? null : _start,
                 child: Text(l10n.welcomeStart),
               ),
-              const SizedBox(height: Space.m),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Flexible(
-                    child: Text(
-                      l10n.welcomeHaveArchive,
-                      style: theme.textTheme.bodyMedium?.copyWith(color: muted),
-                    ),
-                  ),
-                  TextButton(
-                    style: TextButton.styleFrom(
-                      minimumSize: const Size.square(Space.touch),
-                      padding: const EdgeInsets.symmetric(horizontal: Space.s),
-                      textStyle: theme.textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w500,
+              if (widget.canImport) ...[
+                const SizedBox(height: Space.m),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        l10n.welcomeHaveArchive,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: muted,
+                        ),
                       ),
                     ),
-                    onPressed: _starting
-                        ? null
-                        : () => context.go(Routes.welcomeImport),
-                    child: Text(l10n.welcomeImport),
-                  ),
-                ],
-              ),
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size.square(Space.touch),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: Space.s,
+                        ),
+                        textStyle: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      onPressed: _starting
+                          ? null
+                          : () => context.go(Routes.welcomeImport),
+                      child: Text(l10n.welcomeImport),
+                    ),
+                  ],
+                ),
+              ],
             ],
           ),
         ),

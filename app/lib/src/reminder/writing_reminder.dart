@@ -202,6 +202,17 @@ class WritingReminderNotifier extends Notifier<WritingReminder> {
     if (state.on && state.skipIfWritten) await sync();
   }
 
+  /// Takes a later Entry from the saved setting: a share from another app
+  /// creates Entries beside the app's own screens, and only saves when.
+  Future<void> _readLastEntryCreated() async {
+    final preferences = ref.read(preferencesProvider);
+    if (preferences == null) return;
+    final saved = await readLastEntryCreated(preferences);
+    if (saved == null) return;
+    if (_lastEntryCreated case final known? when !saved.isAfter(known)) return;
+    _lastEntryCreated = saved;
+  }
+
   /// Schedules the notification as the settings say, or cancels it.
   Future<void> sync() async {
     if (_asking) return;
@@ -215,6 +226,8 @@ class WritingReminderNotifier extends Notifier<WritingReminder> {
         await _platform.cancel();
         return;
       }
+      await _readLastEntryCreated();
+      if (!ref.mounted) return;
       final now = ref.read(clockProvider)();
       final skipped = skippedDay(
         now: now,

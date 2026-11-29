@@ -18,26 +18,42 @@ use kronoer_core::{EntryDate, Id, ImageVariant, MasterKey};
 
 use crate::frb_generated::StreamSink;
 
+/// The device's store once opened, for the rest of the process.
+#[cfg(target_os = "android")]
+static DEVICE_STORE: std::sync::Mutex<Option<Arc<Store>>> = std::sync::Mutex::new(None);
+
 /// Opens the device's store, with its master key wrapped by the platform's key store.
 ///
 /// On Android the store lives in the app's files directory and the wrapped master key in its
 /// `no_backup` directory; the first launch makes the master key. Other platforms are not
 /// supported yet.
+///
+/// Every call in a process gives the same store: the app's own screens and a share from another
+/// app run in two Flutter engines, and they must share one database connection, one image
+/// folder, and one set of listeners, so each hears the other's changes. A failed open is not
+/// kept; the next call tries again.
 pub fn open_device_store() -> Result<CoreStore, StoreFailure> {
     #[cfg(target_os = "android")]
     {
+        let mut opened = DEVICE_STORE
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if let Some(store) = opened.as_ref() {
+            return Ok(CoreStore {
+                store: Arc::clone(store),
+            });
+        }
         let device = crate::android::device().ok_or_else(|| StoreFailure {
             kind: StoreFailureKind::Unsupported,
             message: "KronoerCore.init was not called".to_owned(),
         })?;
-        let store = Store::open_on_device(
+        let store = Arc::new(Store::open_on_device(
             &device.files_dir().join("store"),
             &device.no_backup_dir().join("master-key"),
             &crate::android::AndroidKeystore,
-        )?;
-        Ok(CoreStore {
-            store: Arc::new(store),
-        })
+        )?);
+        *opened = Some(Arc::clone(&store));
+        Ok(CoreStore { store })
     }
     #[cfg(not(target_os = "android"))]
     {

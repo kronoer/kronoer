@@ -278,6 +278,7 @@
     "moveEntries": "Pindahkan",
     "deleteEntries": "Hapus",
     "moveTo": "Pindahkan ke",
+    "saveTo": "Simpan ke",
     "thisBook": "Book ini",
     "moveToAnotherBook": "Pindahkan ke Book lain",
     "entriesMoved": "{count, plural, =1{Entry dipindahkan ke {book}} other{{count} Entry dipindahkan ke {book}}}",

@@ -1074,6 +1074,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get moveTo => 'Pindahkan ke';
 
   @override
+  String get saveTo => 'Simpan ke';
+
+  @override
   String get thisBook => 'Book ini';
 
   @override

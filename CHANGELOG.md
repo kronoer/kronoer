@@ -8,6 +8,7 @@ What changes in each release of Kronoer, for the people who use it. The format f
 
 - The Data page in Settings opens with Storage: how much Kronoer keeps on this phone, split into photos, writing, and what waits in the Trash.
 - The writing reminder has its own sound, vibration, and High priority in Notifications. Sound lists the phone's notification sounds and plays the one you pick; Vibration offers Default, Short, Long, and Off. They always show what Android has, so a change in Android's settings shows in Kronoer too.
+- Save to Kronoer from other apps: share text, a link, or photos to Kronoer, pick a Book in "Save to" (or make a new one), and the editor opens with a new Entry already holding them. A shared subject, such as an article's title, goes on the first line. Leaving the editor saves the Entry and takes you back to the app you shared from; going back from "Save to" saves nothing. Locked Books are never listed, and App lock is asked first when it is on.
 
 ### Changed
 

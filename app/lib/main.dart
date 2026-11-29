@@ -12,6 +12,8 @@ import 'package:kronoer/src/rust/api/store.dart';
 import 'package:kronoer/src/rust/frb_generated.dart';
 import 'package:kronoer/src/sample/sample_data.dart';
 import 'package:kronoer/src/settings/saved_settings.dart';
+import 'package:kronoer/src/share/share_app.dart';
+import 'package:kronoer/src/share/share_platform.dart';
 import 'package:kronoer/src/storage/storage.dart';
 import 'package:kronoer/src/storage/storage_error_app.dart';
 import 'package:material_ui/material_ui.dart';
@@ -25,7 +27,19 @@ const _useSample = _sample == 'true' || _sample == 'empty';
 /// what shows only after a while, such as the reminder to export.
 const _clockDays = kDebugMode ? int.fromEnvironment('KRONOER_CLOCK_DAYS') : 0;
 
-Future<void> main() async {
+Future<void> main() => _run(const KronoerApp());
+
+/// A share from another app, started by `ShareActivity` in an engine of its
+/// own. The core gives it the same store as the app's own run.
+@pragma('vm:entry-point')
+Future<void> shareMain() => _run(
+  const ShareApp(),
+  platforms: [
+    sharePlatformProvider.overrideWithValue(const AndroidSharePlatform()),
+  ],
+);
+
+Future<void> _run(Widget app, {List<Override> platforms = const []}) async {
   WidgetsFlutterBinding.ensureInitialized();
   await RustLib.init();
   registerLicenses();
@@ -46,8 +60,9 @@ Future<void> main() async {
               () => DateTime.now().add(const Duration(days: _clockDays)),
             ),
           ..._devicePlatforms,
+          ...platforms,
         ],
-        child: const KronoerApp(),
+        child: app,
       ),
     );
     return;
@@ -69,8 +84,8 @@ Future<void> main() async {
 
   runApp(
     ProviderScope(
-      overrides: [...overrides, ..._devicePlatforms],
-      child: const KronoerApp(),
+      overrides: [...overrides, ..._devicePlatforms, ...platforms],
+      child: app,
     ),
   );
 }
