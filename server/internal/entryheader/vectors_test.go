@@ -79,7 +79,8 @@ var headerCodes = map[Code]bool{
 // beyondHeader are vectors whose code a header check could find, but whose
 // fault is inside the encrypted payload.
 var beyondHeader = map[string]bool{
-	"The same Image listed twice in the payload": true,
+	"The same Image listed twice in the payload":     true,
+	"A Link card with an empty title in the payload": true,
 }
 
 // wantFromServer is what the server's check of a blob in an open vector
