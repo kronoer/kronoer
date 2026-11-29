@@ -866,7 +866,7 @@ abstract class AppLocalizations {
   /// **'Kronoer couldn\'t read everything the archive needs. The unfinished file has been deleted.'**
   String get exportStoreFailed;
 
-  /// Button on the failed Export page: back to the Export page.
+  /// Tries a failed action again: the button on the failed Export page, back to the Export page, and the action of entryNotSaved, which tries to save and leave the editor again.
   ///
   /// In en, this message translates to:
   /// **'Try again'**
@@ -1501,6 +1501,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This photo couldn\'t be added.'**
   String get imageNotAdded;
+
+  /// Snackbar when leaving the editor fails because the Entry could not be saved: the editor stays open, with tryAgain as its action.
+  ///
+  /// In en, this message translates to:
+  /// **'This Entry couldn\'t be saved. Your writing is still here.'**
+  String get entryNotSaved;
+
+  /// Snackbar when the editor cannot load the Entry to edit; the editor closes.
+  ///
+  /// In en, this message translates to:
+  /// **'This Entry couldn\'t be opened.'**
+  String get entryNotOpened;
 
   /// Accessibility label of an image in the editor that is still being prepared.
   ///

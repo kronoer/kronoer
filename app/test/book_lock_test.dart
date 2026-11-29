@@ -498,7 +498,7 @@ void main() {
       );
       await store.setBooksLocked([garden.id, kitchen.id], locked: true);
       await store.trashEntries([secret.id, open.id]);
-      await store.trashBook(kitchen.id);
+      await store.trashBooks([kitchen.id]);
       await launch(tester);
 
       await go(tester, Routes.trashItems);

@@ -211,12 +211,17 @@ class InMemoryStore
   });
 
   @override
-  Future<void> trashBook(String id) async {
-    final book = _books[id];
-    if (book == null || _bookTrash.containsKey(id)) return;
-    _bookTrash[id] = _clock();
-    _books[id] = book.copyWith(pinned: false, inTimeline: true);
-    _changes.add(null);
+  Future<void> trashBooks(Iterable<String> ids) async {
+    final now = _clock();
+    var trashed = false;
+    for (final id in ids) {
+      final book = _books[id];
+      if (book == null || _bookTrash.containsKey(id)) continue;
+      _bookTrash[id] = now;
+      _books[id] = book.copyWith(pinned: false, inTimeline: true);
+      trashed = true;
+    }
+    if (trashed) _changes.add(null);
   }
 
   @override

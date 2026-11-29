@@ -2189,7 +2189,7 @@ fn a_book_in_the_trash_hides_its_entries_and_comes_back_without_its_pin() {
     store.set_books_pinned(&[trips.id], true).unwrap();
 
     store.trash_entries(&[earlier.id]).unwrap();
-    store.trash_book(trips.id).unwrap();
+    store.trash_books(&[trips.id]).unwrap();
     let names: Vec<String> = store
         .list_books()
         .unwrap()
@@ -2243,7 +2243,7 @@ fn a_book_comes_back_from_the_trash_in_the_timeline() {
         .unwrap();
     store.set_book_in_timeline(trips.id, false).unwrap();
 
-    store.trash_book(trips.id).unwrap();
+    store.trash_books(&[trips.id]).unwrap();
     store.restore(&[trips.id], &[], None).unwrap();
     assert!(store.get_book(trips.id).unwrap().in_timeline);
     assert_eq!(timeline_texts(&store), ["Gunung."]);
@@ -2266,7 +2266,7 @@ fn an_entry_whose_book_is_in_the_trash_comes_back_with_it_or_elsewhere() {
         .unwrap();
     store.set_entries_starred(&[first.id], true).unwrap();
     store.trash_entries(&[first.id, second.id]).unwrap();
-    store.trash_book(trips.id).unwrap();
+    store.trash_books(&[trips.id]).unwrap();
 
     // To a Book that is missing, or in the Trash: nothing comes back.
     assert!(matches!(
@@ -2322,7 +2322,7 @@ fn deleting_for_good_and_emptying_the_trash_delete_the_files() {
         })
         .unwrap();
     store.trash_entries(&[gone.id, earlier.id]).unwrap();
-    store.trash_book(trips.id).unwrap();
+    store.trash_books(&[trips.id]).unwrap();
     assert_eq!(image_files(&dir).len(), 8);
 
     store.delete_forever(&[], &[gone.id]).unwrap();
@@ -2367,7 +2367,7 @@ fn what_has_been_in_the_trash_for_its_days_is_deleted_on_opening() {
         })
         .unwrap();
     store.trash_entries(&[old.id]).unwrap();
-    store.trash_book(trips.id).unwrap();
+    store.trash_books(&[trips.id]).unwrap();
     deleted_earlier(&store, i64::from(DEFAULT_TRASH_DAYS) - 1);
     drop(store);
 
@@ -2413,15 +2413,16 @@ fn moving_to_the_trash_and_back_is_all_or_nothing() {
     store.fail_before_commit.store(true, Ordering::SeqCst);
     assert!(store.trash_entries(&entries).is_err());
     assert_eq!(store.trash_count().unwrap(), 0);
+    let trips = store.create_book("Jalan-jalan").unwrap();
     store.fail_before_commit.store(true, Ordering::SeqCst);
-    assert!(store.trash_book(garden.id).is_err());
+    assert!(store.trash_books(&[garden.id, trips.id]).is_err());
     assert_eq!(store.trash_count().unwrap(), 0);
 
     // Missing items are left out.
     store
         .trash_entries(&[entries[0], entries[1], Id::random().unwrap()])
         .unwrap();
-    store.trash_book(Id::random().unwrap()).unwrap();
+    store.trash_books(&[Id::random().unwrap()]).unwrap();
     assert_eq!(store.trash_count().unwrap(), 2);
 
     store.fail_before_commit.store(true, Ordering::SeqCst);
@@ -2473,7 +2474,7 @@ fn trashing_and_restoring_tell_the_listeners() {
 
     store.trash_entries(&[entry.id]).unwrap();
     store.restore(&[], &[entry.id], None).unwrap();
-    store.trash_book(garden.id).unwrap();
+    store.trash_books(&[garden.id]).unwrap();
     store.restore(&[garden.id], &[], None).unwrap();
     let on_entry = Change {
         book_id: garden.id,
@@ -2537,7 +2538,7 @@ fn fewer_days_delete_what_is_past_them_at_once_and_more_days_keep_it() {
         })
         .unwrap();
     store.trash_entries(&[old.id]).unwrap();
-    store.trash_book(trips.id).unwrap();
+    store.trash_books(&[trips.id]).unwrap();
     deleted_earlier(&store, 10);
     let recent = store
         .save_entry(draft(garden.id, "2026-11-02T08:00:00+07:00", "Baru."))
@@ -2676,7 +2677,7 @@ fn the_trash_says_which_items_belong_to_locked_books() {
     store
         .trash_entries(&[from_garden.id, from_diary.id])
         .unwrap();
-    store.trash_book(notes.id).unwrap();
+    store.trash_books(&[notes.id]).unwrap();
 
     let mut locked = store
         .list_trash()
@@ -2792,8 +2793,7 @@ fn a_locked_book_stays_locked_through_the_trash_and_its_lock_goes_with_it() {
         .set_books_locked(&[garden.id, trips.id], true)
         .unwrap();
 
-    store.trash_book(garden.id).unwrap();
-    store.trash_book(trips.id).unwrap();
+    store.trash_books(&[garden.id, trips.id]).unwrap();
     assert!(store.list_locked_books().unwrap().is_empty());
     assert!(lock_record(&store, garden.id).is_some());
 
@@ -2882,7 +2882,7 @@ fn exports_every_book_with_its_entries_images_stars_and_locks() {
         .unwrap();
     store.set_entries_starred(&[first.id], true).unwrap();
     store.trash_entries(&[trashed.id]).unwrap();
-    store.trash_book(gone.id).unwrap();
+    store.trash_books(&[gone.id]).unwrap();
     assert_eq!(store.exportable_entry_count().unwrap(), 2);
 
     let mut steps = Vec::new();
@@ -3011,7 +3011,7 @@ fn export_activity_counts_what_an_export_would_write() {
     .try_into()
     .unwrap();
     store.trash_entries(&[trashed.id]).unwrap();
-    store.trash_book(gone.id).unwrap();
+    store.trash_books(&[gone.id]).unwrap();
 
     // By when each was created, not by its Entry date; Locked Books count, the Trash does not.
     let activity = |since| store.export_activity(since).unwrap();
@@ -3385,7 +3385,7 @@ fn skips_the_new_entries_of_a_book_in_the_trash() {
     let dir = TempDir::new().unwrap();
     let store = open_other(&dir);
     import(&store, &export(&source.store)).unwrap();
-    store.trash_book(source.garden.id).unwrap();
+    store.trash_books(&[source.garden.id]).unwrap();
 
     let late = source
         .store
@@ -3746,7 +3746,7 @@ fn storage_use_counts_a_book_in_the_trash_with_its_cover_and_entries() {
     let entry = store.save_entry(with_image).unwrap();
     let cover = store.get_book(book.id).unwrap().cover_id.unwrap();
 
-    store.trash_book(book.id).unwrap();
+    store.trash_books(&[book.id]).unwrap();
 
     let used = store.storage_use().unwrap();
     assert_eq!(used.photos, 0);

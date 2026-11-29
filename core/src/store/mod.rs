@@ -463,29 +463,41 @@ impl Store {
         self.open_image_file(&cover, variant)
     }
 
-    /// Moves a Book to the Trash, with the Entries it has. It is hidden everywhere until it is
-    /// restored, and deleted for good after [`Store::trash_days`].
+    /// Moves Books to the Trash, with the Entries they have, in one transaction: all of them or
+    /// none. They are hidden everywhere until they are restored, and deleted for good after
+    /// [`Store::trash_days`].
     ///
-    /// The Book is no longer pinned or kept out of the Timeline: restoring it does not bring
-    /// those choices back. Moving a Book that does not exist, or is in the Trash, does nothing.
-    pub fn trash_book(&self, id: Id) -> Result<()> {
-        {
+    /// The Books are no longer pinned or kept out of the Timeline: restoring them does not bring
+    /// those choices back. Books that do not exist, or are in the Trash, are left out.
+    pub fn trash_books(&self, ids: &[Id]) -> Result<()> {
+        let trashed = {
             let mut inner = lock(&self.inner);
             let tx = inner.conn.transaction()?;
-            if tx.execute(
-                "INSERT OR IGNORE INTO book_trash (book_id, deleted_at)
-                 SELECT id, ?2 FROM book WHERE id = ?1",
-                params![id, now()],
-            )? == 0
-            {
+            let now = now();
+            let mut trashed = Vec::new();
+            for &id in ids {
+                if tx.execute(
+                    "INSERT OR IGNORE INTO book_trash (book_id, deleted_at)
+                     SELECT id, ?2 FROM book WHERE id = ?1",
+                    params![id, now],
+                )? == 0
+                {
+                    continue;
+                }
+                tx.execute("DELETE FROM book_pin WHERE book_id = ?1", [id])?;
+                tx.execute("DELETE FROM book_out_of_timeline WHERE book_id = ?1", [id])?;
+                trashed.push(id);
+            }
+            if trashed.is_empty() {
                 return Ok(());
             }
-            tx.execute("DELETE FROM book_pin WHERE book_id = ?1", [id])?;
-            tx.execute("DELETE FROM book_out_of_timeline WHERE book_id = ?1", [id])?;
             self.fail_if_asked()?;
             tx.commit()?;
+            trashed
+        };
+        for id in trashed {
+            self.notify_book(id);
         }
-        self.notify_book(id);
         Ok(())
     }
 

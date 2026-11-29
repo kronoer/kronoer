@@ -189,8 +189,10 @@ class WritingReminderNotifier extends Notifier<WritingReminder> {
   }
 
   /// An Entry was just created: with "Skip if I already wrote" on, today's
-  /// reminder is dropped.
+  /// reminder is dropped. An editor closing with the app may still save
+  /// after this is gone; nothing is left to drop then.
   Future<void> entryCreated() async {
+    if (!ref.mounted) return;
     final now = ref.read(clockProvider)();
     _lastEntryCreated = now;
     savePreference(

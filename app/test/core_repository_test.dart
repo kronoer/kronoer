@@ -61,7 +61,7 @@ void main() {
     await shows(['Kebun']);
     await repository.renameBook(book.id, 'Kebun belakang');
     await shows(['Kebun belakang']);
-    await repository.trashBook(book.id);
+    await repository.trashBooks([book.id]);
     await shows([]);
   });
 

@@ -23,6 +23,7 @@ import 'package:kronoer/src/theme/bottom_bar_style.dart';
 import 'package:kronoer/src/theme/tokens.dart';
 import 'package:kronoer/src/theme/typography.dart';
 import 'package:kronoer/src/trash/trash.dart';
+import 'package:kronoer/src/trash/trash_actions.dart';
 import 'package:kronoer/src/ui/icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -56,8 +57,9 @@ class _EditorImage {
 }
 
 /// Writes a new Entry, or edits one when [entryId] is set. Saves as the user
-/// types; leaving never asks. An Entry with no text and no images is
-/// discarded when the editor closes.
+/// types; leaving never asks. An Entry left with no text and no images goes
+/// to the Trash when the editor closes, or is discarded if it was written
+/// here.
 class EntryEditorScreen extends ConsumerStatefulWidget {
   const EntryEditorScreen({
     required this.bookId,
@@ -79,8 +81,10 @@ class EntryEditorScreen extends ConsumerStatefulWidget {
 }
 
 class _EntryEditorScreenState extends ConsumerState<EntryEditorScreen> {
-  late final EntryRepository _entries = ref.read(entryRepositoryProvider);
-  late final TrashRepository _trash = ref.read(trashRepositoryProvider);
+  // Read in [initState]: saving may still run after the editor is gone,
+  // when its ref can no longer be used.
+  late final EntryRepository _entries;
+  late final TrashRepository _trash;
   late final DateTime Function() _clock = ref.read(clockProvider);
   late final WritingReminderNotifier _reminder;
   late final AppLifecycleListener _lifecycle;
@@ -138,6 +142,8 @@ class _EntryEditorScreenState extends ConsumerState<EntryEditorScreen> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(onHide: _save);
+    _entries = ref.read(entryRepositoryProvider);
+    _trash = ref.read(trashRepositoryProvider);
     // Read now: an Entry can be created after the editor is gone.
     _reminder = ref.read(writingReminderProvider.notifier);
     final id = widget.entryId;
@@ -148,29 +154,59 @@ class _EntryEditorScreenState extends ConsumerState<EntryEditorScreen> {
   }
 
   Future<void> _load(String id) async {
-    final entry = await _entries.watchEntry(id).first;
-    if (!mounted) return;
-    if (entry == null) {
-      context.go(Routes.book(widget.bookId));
+    final Entry? entry;
+    try {
+      entry = await _entries.watchEntry(id).first;
+    } on Object catch (error) {
+      debugPrint('Entry not opened: $error');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context).entryNotOpened),
+            persist: false,
+          ),
+        );
+      closeEntryScreens(context, widget.bookId);
       return;
     }
-    setState(() {
-      _saved = entry;
-      _text.text = entry.text;
-      _dateTime = entry.dateTime;
-      _images = [for (final id in entry.imageIds) _EditorImage.stored(id)];
-      _loading = false;
-    });
+    if (!mounted) return;
+    switch (entry) {
+      case null:
+        context.go(Routes.book(widget.bookId));
+      case final entry:
+        setState(() {
+          _saved = entry;
+          _text.text = entry.text;
+          _dateTime = entry.dateTime;
+          _images = [for (final id in entry.imageIds) _EditorImage.stored(id)];
+          _loading = false;
+        });
+    }
   }
 
   @override
   void dispose() {
-    // Leaving through a route change that skipped [_leave] still saves,
-    // with the photos still being prepared.
-    if (!_leaving) unawaited(_settled().then((_) => _save()));
     _debounce?.cancel();
     _lifecycle.dispose();
-    _text.dispose();
+    if (_leaving) {
+      _text.dispose();
+    } else {
+      // Leaving through a route change that skipped [_leave] still saves,
+      // with the photos still being prepared, and still moves an emptied
+      // Entry away. The text stays until then.
+      unawaited(
+        _finish()
+            .then<void>(
+              (_) {},
+              onError: (Object error) {
+                debugPrint('Entry not saved on leaving: $error');
+              },
+            )
+            .whenComplete(_text.dispose),
+      );
+    }
     super.dispose();
   }
 
@@ -244,21 +280,70 @@ class _EntryEditorScreenState extends ConsumerState<EntryEditorScreen> {
     if (mounted) setState(() {});
   }
 
-  /// Saves, discards an empty Entry, and closes the editor.
+  /// Saves what is left, with the photos still being prepared, and moves an
+  /// emptied Entry away: one that was stored before the editor opened goes
+  /// to the Trash, one written here is discarded.
   ///
-  /// Editing an Entry returns to its read view, which opened the editor, or
-  /// past it when the Entry was emptied. A new Entry opens in the read view
-  /// after "Done", and otherwise returns to the Book.
-  Future<void> _leave({required bool done}) async {
-    if (_leaving) return;
-    _leaving = true;
-
+  /// Gives the Entry as stored, null when there is none left, and whether it
+  /// went to the Trash. Throws when what was written could not be saved.
+  Future<({Entry? saved, bool trashed})> _finish() async {
     await _settled();
     await _save();
-    var saved = _saved;
-    if (saved != null && _isEmpty) {
-      await _trash.deleteForever(entryIds: [saved.id]);
-      saved = null;
+    if (_dirty && !_isEmpty) throw StateError('Entry not saved');
+    final saved = _saved;
+    if (saved == null || !_isEmpty) return (saved: saved, trashed: false);
+    if (widget.entryId != null) {
+      await _trash.trashEntries([saved.id]);
+      return (saved: null, trashed: true);
+    }
+    await _trash.deleteForever(entryIds: [saved.id]);
+    return (saved: null, trashed: false);
+  }
+
+  /// Saves, moves an emptied Entry away, and closes the editor. When saving
+  /// fails, the editor stays open and says so, with "Try again".
+  ///
+  /// Editing an Entry returns to its read view, which opened the editor, or
+  /// past it when the Entry was emptied, saying it is in the Trash, with
+  /// "Undo". A new Entry opens in the read view after "Done", and otherwise
+  /// returns to the Book.
+  Future<void> _leave({required bool done}) async {
+    if (_leaving) return;
+    // Nothing is shown yet, so there is nothing to save.
+    if (_loading) {
+      closeEntryScreens(context, widget.bookId);
+      return;
+    }
+    _leaving = true;
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+
+    final Entry? saved;
+    try {
+      final left = await _finish();
+      saved = left.saved;
+      if (left.trashed) {
+        showEntriesTrashed(messenger, l10n, _trash, [widget.entryId!]);
+      }
+    } on Object catch (error) {
+      debugPrint('Entry not saved on leaving: $error');
+      _leaving = false;
+      if (!mounted) return;
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(l10n.entryNotSaved),
+            persist: false,
+            action: SnackBarAction(
+              label: l10n.tryAgain,
+              onPressed: () {
+                if (mounted) unawaited(_leave(done: done));
+              },
+            ),
+          ),
+        );
+      return;
     }
     if (!mounted) return;
 

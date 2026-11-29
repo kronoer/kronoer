@@ -548,10 +548,10 @@ impl CoreStore {
             .get_book_cover(parse_id(&id)?, variant(thumbnail))?)
     }
 
-    /// Moves a Book to the Trash, with its Entries. It is no longer pinned or kept out of the
-    /// Timeline.
-    pub fn trash_book(&self, id: String) -> Result<(), StoreFailure> {
-        Ok(self.store.trash_book(parse_id(&id)?)?)
+    /// Moves Books to the Trash with their Entries, all of them or none. They are no longer
+    /// pinned or kept out of the Timeline.
+    pub fn trash_books(&self, ids: Vec<String>) -> Result<(), StoreFailure> {
+        Ok(self.store.trash_books(&parse_ids(&ids)?)?)
     }
 
     /// Moves Entries to the Trash, all of them or none.

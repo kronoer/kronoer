@@ -247,9 +247,9 @@ abstract class CoreStore implements RustOpaqueInterface {
     required int utcOffsetMinutes,
   });
 
-  /// Moves a Book to the Trash, with its Entries. It is no longer pinned or kept out of the
-  /// Timeline.
-  Future<void> trashBook({required String id});
+  /// Moves Books to the Trash with their Entries, all of them or none. They are no longer
+  /// pinned or kept out of the Timeline.
+  Future<void> trashBooks({required List<String> ids});
 
   /// How many items the Trash holds.
   Future<int> trashCount();

@@ -86,7 +86,7 @@ void main() {
     testWidgets('count what is in the Trash', (tester) async {
       await store.trashEntries([rain.id]);
       later();
-      await store.trashBook(garden.id);
+      await store.trashBooks([garden.id]);
       await pumpApp(tester);
 
       await openSettings(tester);
@@ -125,7 +125,7 @@ void main() {
     ) async {
       await store.trashEntries([rain.id]);
       now = now.add(const Duration(days: 10));
-      await store.trashBook(garden.id);
+      await store.trashBooks([garden.id]);
       await openTrash(tester);
 
       final book = tester.getTopLeft(find.text('Kebun'));
@@ -165,7 +165,7 @@ void main() {
     });
 
     testWidgets('a Book from its view, with its Entries', (tester) async {
-      await store.trashBook(garden.id);
+      await store.trashBooks([garden.id]);
       await openTrash(tester);
 
       await tap(tester, find.text('Kebun'));
@@ -206,7 +206,7 @@ void main() {
       Future<void> restoreStranded(WidgetTester tester) async {
         await store.trashEntries([rain.id]);
         later();
-        await store.trashBook(mine.id);
+        await store.trashBooks([mine.id]);
         await openTrash(tester);
         await tap(tester, find.text('Pagi ini hujan.'));
         await tap(tester, find.text('Restore'));
@@ -287,7 +287,7 @@ void main() {
     ) async {
       await store.trashEntries([rain.id]);
       later();
-      await store.trashBook(mine.id);
+      await store.trashBooks([mine.id]);
       await openTrash(tester);
       await tap(tester, find.text('My Book'));
 
@@ -320,7 +320,7 @@ void main() {
     testWidgets('several from selection mode', (tester) async {
       await store.trashEntries([rain.id]);
       later();
-      await store.trashBook(garden.id);
+      await store.trashBooks([garden.id]);
       await openTrash(tester);
 
       await tester.longPress(find.text('Kebun'));
@@ -342,7 +342,7 @@ void main() {
     testWidgets('Empty Trash empties it, after asking', (tester) async {
       await store.trashEntries([rain.id]);
       later();
-      await store.trashBook(garden.id);
+      await store.trashBooks([garden.id]);
       await openTrash(tester);
 
       await tap(tester, find.byTooltip('More options'));
@@ -400,7 +400,7 @@ void main() {
     ) async {
       await store.trashEntries([rain.id]);
       now = now.add(const Duration(days: 10));
-      await store.trashBook(garden.id);
+      await store.trashBooks([garden.id]);
       await openHub(tester);
 
       await tap(tester, find.text('Keep for'));

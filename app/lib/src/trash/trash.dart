@@ -94,9 +94,10 @@ abstract interface class TrashRepository {
   /// Every Book and Entry in the Trash, the one deleted most recently first.
   Stream<List<TrashItem>> watchTrash();
 
-  /// Moves a Book to the Trash with its Entries. It is no longer pinned or
-  /// kept out of the Timeline, and restoring it does not bring that back.
-  Future<void> trashBook(String id);
+  /// Moves Books to the Trash with their Entries, all of them or none. They
+  /// are no longer pinned or kept out of the Timeline, and restoring them
+  /// does not bring that back.
+  Future<void> trashBooks(Iterable<String> ids);
 
   /// Moves Entries to the Trash, all of them or none. Each keeps its Images
   /// and star there.
