@@ -27,7 +27,7 @@ foreach ($theme in 'light', 'dark') {
   Start-Process -FilePath $browser -Wait -WindowStyle Hidden -ArgumentList @(
     '--headless=new', '--disable-gpu', '--hide-scrollbars',
     "--user-data-dir=`"$profileDir`"",
-    '--force-device-scale-factor=2', '--window-size=1280,982',
+    '--force-device-scale-factor=2', '--window-size=1280,1020',
     '--virtual-time-budget=10000',
     "--screenshot=`"$png`"", "`"$url`?theme=$theme`""
   )

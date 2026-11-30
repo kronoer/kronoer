@@ -262,6 +262,8 @@
   .small h2 { margin-top: auto; font-size: 23px; }
   .small p.body { font-size: 14.5px; }
   .badges { display: flex; gap: 8px; }
+
+  .note { margin: 18px 4px 0; font-size: 14px; line-height: 20px; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -313,7 +315,7 @@
             <div class="day on dot">Sun<b>29</b></div>
           </div>
           <div class="tl-entry"><span class="time">08:40</span><span class="book">Trips</span></div>
-          <p class="tl-text">Rain in Ubud, then sun by ten.</p>
+          <p class="tl-text">Rain in Palembang, then sun by ten.</p>
         </div>
         <h2>Every Book, day by day</h2>
         <p class="body">Entries live in Books. The Timeline shows them all, under their day.</p>
@@ -353,18 +355,26 @@
           <span class="done">Done</span>
         </div>
         <span class="datechip"><svg class="i"><use href="#calendar"/></svg>Sunday, 29 Nov 2026 · 09:12</span>
-        <p class="entrytext">Bali - Wikipedia<br><span class="url">https://en.wikipedia.org/wiki/Bali</span></p>
+        <p class="entrytext">Palembang - Wikipedia<br><span class="url">https://en.wikipedia.org/wiki/Palembang</span></p>
         <div class="linkcard">
           <div class="pic">
             <svg viewBox="0 0 72 72" width="72" height="72">
               <rect width="72" height="72" fill="#A9CBE8"/>
-              <circle cx="52" cy="22" r="8" fill="#F4D58A"/>
-              <path d="M0 44 L18 30 L30 38 L44 26 L72 46 V72 H0Z" fill="#6E9A6A"/>
-              <path d="M0 54 Q18 50 36 54 T72 53 V72 H0Z" fill="#3F7FB0"/>
+              <circle cx="58" cy="15" r="6" fill="#F4D58A"/>
+              <rect y="50" width="72" height="22" fill="#5B86A6"/>
+              <rect x="19" y="18" width="7" height="32" fill="#C8402F"/>
+              <rect x="46" y="18" width="7" height="32" fill="#C8402F"/>
+              <rect x="17" y="16" width="11" height="4" fill="#A83324"/>
+              <rect x="44" y="16" width="11" height="4" fill="#A83324"/>
+              <path d="M26 21 Q36 33 46 21 M26 25 Q36 37 46 25" fill="none" stroke="#C8402F" stroke-width="1"/>
+              <rect x="0" y="42" width="72" height="4" fill="#C8402F"/>
+              <path d="M22 20 L0 41 M22 20 L10 42 M49 20 L62 42 M49 20 L72 41" stroke="#C8402F" stroke-width="1"/>
+              <rect x="0" y="53" width="72" height="1.5" fill="#7FA6C2"/>
+              <rect x="10" y="60" width="52" height="1.5" fill="#7FA6C2"/>
             </svg>
           </div>
           <div>
-            <div class="t">Bali - Wikipedia</div>
+            <div class="t">Palembang - Wikipedia</div>
             <div class="s">en.wikipedia.org</div>
           </div>
           <span class="x"><svg class="i"><use href="#x"/></svg></span>
@@ -377,7 +387,7 @@
 <div class="row" style="margin-top:16px">
   <section class="tile write">
     <div class="screen">
-      <p class="text">Rain in <span class="mk">_</span><i>Ubud</i><span class="mk">_</span>, then <span class="mk">*</span><b>sun by ten</b><span class="mk">*</span>.</p>
+      <p class="text">Rain in <span class="mk">_</span><i>Palembang</i><span class="mk">_</span>, then <span class="mk">*</span><b>sun by ten</b><span class="mk">*</span>.</p>
       <div class="tools">
         <span class="addphoto"><svg class="i"><use href="#image"/></svg>Add a photo</span>
         <span class="count">1/20</span>
@@ -390,7 +400,7 @@
 
   <section class="tile small">
     <div class="badge"><svg class="i"><use href="#key-round"/></svg></div>
-    <h2>Encrypted on your phone</h2>
+    <h2>Encrypted on your phone*</h2>
     <p class="body">Every Entry is encrypted before it is stored, with keys kept in the phone's secure hardware.</p>
   </section>
 
@@ -412,6 +422,8 @@
     <p class="body">Save everything you wrote as an archive, and bring it back with Import.</p>
   </section>
 </div>
+
+<p class="note">* Why encrypt on the phone, when Android already encrypts its storage? See https://github.com/kronoer/kronoer#security--privacy</p>
 
 <script>
   if (new URLSearchParams(location.search).get('theme') === 'dark') {
