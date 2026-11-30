@@ -26,7 +26,10 @@
 
 ---
 
-<img src=".github/assets/bento-grid.png" alt="Kronoer Bento Grid" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/bento-dark.png" />
+  <img src=".github/assets/bento-light.png" alt="What Kronoer does: Save what you find in other apps, Every Book day by day, Find it again, Styles show as you type, Encrypted on your phone, App lock and Locked Books, Export and Import" />
+</picture>
 
 ## Features
 

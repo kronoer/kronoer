@@ -1,0 +1,422 @@
+<!doctype html>
+<!--
+  The bento grid at the top of the README. render.ps1 turns this page into
+  bento-light.png and bento-dark.png (`just bento`). Open it with ?theme=dark
+  to see the dark one. Colors are the app's own (app/lib/src/theme/colors.dart),
+  icons are the app's Keyline Icons (app/vectors/icons), and the words on the
+  small screens are the app's own strings (app/lib/l10n/app_en.arb).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kronoer bento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caudex:ital,wght@0,400;0,700;1,400&family=Roboto:ital,wght@0,400;0,500;0,700;1,400&display=block" rel="stylesheet">
+<style>
+  :root {
+    --surface: #FCF9F3;
+    --tile: #F1EDE7;
+    --screen: #FCF9F3;
+    --high: #EBE8E2;
+    --highest: #E5E2DC;
+    --on-surface: #1E1B17;
+    --muted: #4C463B;
+    --faint: #7D766A;
+    --line: #CDC6B8;
+    --primary: #2050D0;
+    --on-primary: #FFFFFF;
+    --primary-container: #D5E3FF;
+    --on-primary-container: #00006E;
+    --secondary-container: #D5E3FF;
+    --on-secondary-container: #101B33;
+    --inverse: #33302B;
+    --on-inverse: #F4F0EA;
+    --feature: #2050D0;
+    --on-feature: #FFFFFF;
+    --on-feature-muted: #D5E3FF;
+    --match: #D5E3FF;
+    --on-match: #00006E;
+    --shadow: 0 10px 28px rgba(16, 27, 51, .22);
+  }
+  :root[data-theme="dark"] {
+    --surface: #15130F;
+    --tile: #221F1B;
+    --screen: #15130F;
+    --high: #2C2A25;
+    --highest: #373430;
+    --on-surface: #E5E2DC;
+    --muted: #CDC6B8;
+    --faint: #979083;
+    --line: #4C463B;
+    --primary: #ABC7FF;
+    --on-primary: #00179B;
+    --primary-container: #0D37B7;
+    --on-primary-container: #D5E3FF;
+    --secondary-container: #394762;
+    --on-secondary-container: #D5E3FF;
+    --inverse: #E5E2DC;
+    --on-inverse: #33302B;
+    --feature: #0D37B7;
+    --on-feature: #FFFFFF;
+    --on-feature-muted: #D5E3FF;
+    --match: #0D37B7;
+    --on-match: #D5E3FF;
+    --shadow: 0 10px 28px rgba(0, 0, 0, .5);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--surface); }
+  body {
+    width: 1280px;
+    padding: 40px;
+    font-family: Roboto, sans-serif;
+    color: var(--on-surface);
+    -webkit-font-smoothing: antialiased;
+  }
+  svg.i {
+    width: 20px; height: 20px; flex: none;
+    fill: none; stroke: currentColor; stroke-width: 2;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+
+  .bento { display: flex; gap: 16px; }
+  .col { display: flex; flex-direction: column; gap: 16px; }
+  .row { display: flex; gap: 16px; }
+  .tile {
+    background: var(--tile);
+    border-radius: 24px;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+  h2 {
+    font-family: Caudex, serif;
+    font-weight: 400;
+    font-size: 25px;
+    line-height: 1.18;
+    letter-spacing: -.005em;
+    text-wrap: balance;
+  }
+  .tile p.body {
+    margin-top: 8px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+  /* The small screens inside the tiles: the app's own surfaces. */
+  .screen {
+    background: var(--screen);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+  }
+
+  /* Hero */
+  .hero { width: 690px; height: 300px; padding: 36px 36px 32px; }
+  .hero .wordmark { height: 40px; width: auto; display: block; align-self: flex-start; }
+  .hero h1 {
+    margin-top: auto;
+    width: 370px;
+    font-family: Caudex, serif;
+    font-weight: 400;
+    font-size: 36px;
+    line-height: 1.16;
+    letter-spacing: -.01em;
+    text-wrap: balance;
+  }
+  .hero .facts { margin-top: 14px; font-size: 15px; color: var(--muted); }
+  .hero .illo {
+    position: absolute; right: 28px; bottom: 34px;
+    width: 262px; height: auto;
+  }
+  [data-theme="dark"] .illo.light, :root:not([data-theme="dark"]) .illo.dark,
+  [data-theme="dark"] .wordmark.light, :root:not([data-theme="dark"]) .wordmark.dark { display: none; }
+
+  /* Save from other apps */
+  .save {
+    width: 494px; height: 616px;
+    background: var(--feature);
+    color: var(--on-feature);
+  }
+  .save p.body { color: var(--on-feature-muted); }
+  .save .stage { margin-top: 26px; position: relative; flex: 1; }
+  .saveto {
+    width: 300px;
+    padding: 6px 0 8px;
+    color: var(--on-surface);
+  }
+  .bar { display: flex; align-items: center; gap: 14px; padding: 10px 16px; }
+  .bar .title { font-size: 18px; }
+  .choice { display: flex; align-items: center; gap: 14px; height: 50px; padding: 0 16px; }
+  .choice + .choice { border-top: 1px solid var(--line); margin-left: 0; }
+  .choice .name { font-size: 15px; }
+  .cover { width: 26px; height: 34px; border-radius: 4px; flex: none; display: grid; place-items: center; }
+  .cover.new { background: var(--secondary-container); color: var(--on-secondary-container); }
+  .cover.new svg.i { width: 16px; height: 16px; }
+  .choice.pressed { background: var(--high); }
+  .editor {
+    position: absolute; left: 70px; top: 178px; right: 0;
+    padding: 4px 0 18px;
+    color: var(--on-surface);
+    box-shadow: var(--shadow);
+  }
+  .editor .bar .title { font-size: 16px; color: var(--muted); flex: 1; }
+  .done {
+    background: var(--primary); color: var(--on-primary);
+    font-weight: 500; font-size: 14px;
+    padding: 8px 18px; border-radius: 999px;
+  }
+  .datechip {
+    margin: 4px 16px 0; display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid var(--line); border-radius: 8px;
+    padding: 6px 10px; font-size: 13px; font-weight: 500; color: var(--muted);
+  }
+  .datechip svg.i { width: 16px; height: 16px; }
+  .entrytext { padding: 12px 16px 0; font-size: 15px; line-height: 1.5; }
+  .entrytext .url { color: var(--muted); word-break: break-all; }
+  .linkcard {
+    margin: 12px 16px 0; position: relative;
+    display: flex; gap: 12px; align-items: center;
+    padding: 10px 44px 10px 10px;
+    border: 1px solid var(--line); border-radius: 12px;
+    background: var(--tile);
+  }
+  .linkcard .pic { width: 72px; height: 72px; border-radius: 8px; overflow: hidden; flex: none; }
+  .linkcard .t { font-size: 16px; font-weight: 500; line-height: 22px; }
+  .linkcard .s { font-size: 14px; color: var(--muted); margin-top: 2px; }
+  .linkcard .x {
+    position: absolute; top: 6px; right: 6px;
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--inverse); color: var(--on-inverse);
+    display: grid; place-items: center;
+  }
+  .linkcard .x svg.i { width: 16px; height: 16px; }
+
+  /* Timeline & Books */
+  .timeline { width: 380px; height: 300px; padding-bottom: 26px; }
+  .timeline .screen { padding: 12px 14px 12px; margin-bottom: 18px; }
+  .crumbs { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+  .crumbs a { color: var(--primary); }
+  .crumbs svg.i { width: 12px; height: 12px; color: var(--faint); }
+  .strip { display: flex; justify-content: space-between; margin-top: 8px; }
+  .day { width: 36px; text-align: center; font-size: 11px; color: var(--faint); position: relative; padding-bottom: 8px; }
+  .day b { display: grid; place-items: center; margin: 2px auto 0; width: 32px; height: 26px; font-weight: 400; font-size: 14px; }
+  .day.dot::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--primary); }
+  .day.on { color: var(--primary); }
+  .day.on b { background: var(--primary); color: var(--on-primary); border-radius: 13px; }
+  .tl-entry { display: flex; gap: 8px; align-items: baseline; margin-top: 10px; font-size: 13px; }
+  .tl-entry .time { color: var(--muted); }
+  .tl-entry .book { color: var(--primary); font-weight: 500; display: flex; align-items: center; gap: 6px; }
+  .tl-entry .book::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--primary); }
+  .tl-text { margin: 2px 0 0 44px; font-size: 14px; line-height: 1.4; }
+
+  /* Search, Stars, Trash */
+  .search { width: 294px; height: 300px; padding-bottom: 26px; }
+  .field {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--highest); border-radius: 999px;
+    padding: 9px 14px; font-size: 15px;
+  }
+  .field .q { flex: 1; }
+  .field .caret { display: inline-block; width: 2px; height: 17px; background: var(--primary); vertical-align: -3px; margin-left: 1px; }
+  .found { margin: 8px 4px 0; font-size: 12.5px; color: var(--muted); }
+  .chips { display: flex; gap: 8px; margin: 12px 0 0; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid var(--line); border-radius: 8px;
+    padding: 5px 10px 5px 8px; font-size: 13px; font-weight: 500; color: var(--muted);
+  }
+  .chip svg.i { width: 16px; height: 16px; }
+  .chip .star { color: var(--primary); fill: currentColor; }
+  .search h2, .timeline h2 { margin-top: auto; }
+  mark { background: var(--match); color: var(--on-match); border-radius: 2px; padding: 0 1px; }
+
+  /* Editor */
+  .write { width: 396px; height: 270px; padding-bottom: 26px; }
+  .write .screen { padding: 12px 16px 10px; margin-bottom: 18px; }
+  .write .text { font-size: 15px; line-height: 1.5; }
+  .write .mk { color: var(--faint); }
+  .write .tools { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 13px; }
+  .addphoto {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--primary-container); color: var(--on-primary-container);
+    border-radius: 999px; padding: 6px 14px 6px 10px; font-weight: 500;
+  }
+  .addphoto svg.i { width: 18px; height: 18px; }
+  .write .count { color: var(--muted); }
+  .write .saved { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+  .write .saved svg.i { width: 16px; height: 16px; }
+  .write h2 { margin-top: auto; }
+
+  /* The three small ones */
+  .small { width: 252px; height: 270px; padding-bottom: 26px; }
+  .badge {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: var(--secondary-container); color: var(--on-secondary-container);
+    display: grid; place-items: center;
+  }
+  .badge svg.i { width: 22px; height: 22px; }
+  .small h2 { margin-top: auto; font-size: 23px; }
+  .small p.body { font-size: 14.5px; }
+  .badges { display: flex; gap: 8px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <!-- Keyline Icons, as in app/vectors/icons/stroke and custom/stroke -->
+  <symbol id="arrow-left" viewBox="0 0 24 24"><path d="M19 12H5.94129M11.8771 5L5.17385 11.5875C4.94205 11.8153 4.94205 12.1847 5.17385 12.4125L11.8771 19"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12H19M11.995 19.005V5.005"/></symbol>
+  <symbol id="calendar" viewBox="0 0 24 24"><path d="M6 5H18C19.6569 5 21 6.34315 21 8V18C21 19.6569 19.6569 21 18 21H6C4.34315 21 3 19.6569 3 18V8C3 6.34315 4.34315 5 6 5ZM7 11H17M8 3V7M16 3V7"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path d="M7 7L17 17M17 7L7 17"/></symbol>
+  <symbol id="chevron-right" viewBox="0 0 24 24"><path d="M9 6L15 12L9 18"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><path d="M17 10C17 13.866 13.866 17 10 17C6.13401 17 3 13.866 3 10C3 6.13401 6.13401 3 10 3C13.866 3 17 6.13401 17 10ZM15 15L21 21"/></symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path d="M11.5349 2.3165C11.6102 2.1255 11.7947 2 12 2C12.2053 2 12.3898 2.1255 12.4651 2.3165L14.8592 8.3875C14.9289 8.5643 15.0929 8.6863 15.2822 8.7023L21.5421 9.2315C21.801 9.2534 22 9.4699 22 9.7298C22 9.8712 21.9401 10.006 21.8352 10.1008L17.0274 14.4444C16.9225 14.5392 16.8626 14.674 16.8626 14.8154C16.8626 14.8525 16.8667 14.8895 16.8749 14.9257L18.3368 21.3897C18.345 21.4259 18.3491 21.4629 18.3491 21.5C18.3491 21.7761 18.1253 22 17.8491 22C17.7531 22 17.6591 21.9723 17.5784 21.9203L12.2708 18.5012C12.19 18.4492 12.096 18.4215 12 18.4215C11.904 18.4215 11.81 18.4492 11.7292 18.5012L6.4216 21.9203C6.3409 21.9723 6.2469 22 6.1509 22C5.8747 22 5.6509 21.7761 5.6509 21.5C5.6509 21.4629 5.655 21.4259 5.6632 21.3897L7.1251 14.9257C7.1333 14.8895 7.1374 14.8525 7.1374 14.8154C7.1374 14.674 7.0775 14.5392 6.9726 14.4444L2.1648 10.1008C2.0599 10.006 2 9.8712 2 9.7298C2 9.4699 2.199 9.2534 2.4579 9.2315L8.7178 8.7023C8.9071 8.6863 9.0711 8.5643 9.1408 8.3875L11.5349 2.3165Z"/></symbol>
+  <symbol id="bin-clock" viewBox="0 0 24 24"><path d="M10 2H14M4 7H20M6 7V19C6 20.6569 7.3431 22 9 22H12M6 7H18V12M10 11V18M22 18C22 20.2091 20.2091 22 18 22C15.7909 22 14 20.2091 14 18C14 15.7909 15.7909 14 18 14C20.2091 14 22 15.7909 22 18ZM18 16V18L19.5 19.5"/></symbol>
+  <symbol id="image" viewBox="0 0 24 24"><path d="M6 3L18 3C19.6569 3 21 4.3431 21 6L21 18C21 19.6569 19.6569 21 18 21L6 21C4.3431 21 3 19.6569 3 18L3 6C3 4.3431 4.3431 3 6 3ZM3 18L7.9393 13.0607C8.5251 12.4749 9.4749 12.4749 10.0607 13.0607L12.0801 15.0801C12.6079 15.6079 13.4436 15.6673 14.0408 15.2194L15.9592 13.7806C16.5564 13.3327 17.3921 13.3921 17.9199 13.9199L21 17"/><path d="M9.5 7.5C9.5 8.3284 8.8284 9 8 9C7.1716 9 6.5 8.3284 6.5 7.5C6.5 6.6716 7.1716 6 8 6C8.8284 6 9.5 6.6716 9.5 7.5Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="M5 12L9.66667 17L19 7"/></symbol>
+  <symbol id="key-round" viewBox="0 0 24 24"><path d="M6 14.5L2.2929 18.2071C2.1054 18.3946 2 18.649 2 18.9142L2 20C2 21.1046 2.8954 22 4 22L5.0858 22C5.351 22 5.6054 21.8946 5.7929 21.7071L6.8536 20.6464C6.9473 20.5527 7.0745 20.5 7.2071 20.5L9 20.5C9.2761 20.5 9.5 20.2761 9.5 20L9.5 18.5C9.5 18.2239 9.7239 18 10 18L11.5 18C11.7761 18 12 17.7761 12 17.5L12 15.7071C12 15.5745 12.0527 15.4473 12.1464 15.3536L13.4532 14.0468C13.6407 13.8593 13.8951 13.7539 14.1603 13.7539C14.2491 13.7539 14.3375 13.7657 14.4231 13.7891C14.937 13.9291 15.4673 14 16 14C19.3137 14 22 11.3137 22 8C22 4.6863 19.3137 2 16 2C12.6863 2 10 4.6863 10 8C10 8.5327 10.0709 9.063 10.2109 9.5769C10.2343 9.6625 10.2461 9.7509 10.2461 9.8397C10.2461 10.1049 10.1407 10.3593 9.9532 10.5468ZM15 9L17 7"/></symbol>
+  <symbol id="fingerprint" viewBox="0 0 24 24"><path d="M4.9079 5.459C6.6135 3.2759 9.2296 2 12 2M16 2.9377C18.7417 4.298 20.6042 6.9584 20.9443 10M20.8263 14C20.7091 15.0095 20.5327 16.0112 20.2982 17M3 11C3 10.581 3.0293 10.1624 3.0876 9.7474M3.9443 19C5.9121 16.7999 7 13.9517 7 11C7 8.2386 9.2386 6 12 6C12.5833 6 13.162 6.1021 13.7101 6.3015M16.6359 9.127C16.8764 9.7222 17 10.3581 17 11C17 11.6677 16.9696 12.3351 16.9089 13M16.166 17C15.6706 18.7475 14.9607 20.427 14.0526 22M12 11C12 15.0294 10.5687 18.9278 7.9615 22"/></symbol>
+  <symbol id="book-lock" viewBox="0 0 24 24"><path d="M20 9L20 5C20 3.3431 18.6569 2 17 2L7 2C5.3431 2 4 3.3431 4 5L4 20M9 22L6 22C4.8954 22 4 21.1046 4 20C4 18.8954 4.8954 18 6 18L9 18M8 6L8 14M14 17L19 17C19.5523 17 20 17.4477 20 18L20 21C20 21.5523 19.5523 22 19 22L14 22C13.4477 22 13 21.5523 13 21L13 18C13 17.4477 13.4477 17 14 17ZM14.5 17L14.5 15C14.5 13.8954 15.3954 13 16.5 13C17.6046 13 18.5 13.8954 18.5 15L18.5 17"/></symbol>
+  <symbol id="inbox-arrow-up" viewBox="0 0 24 24"><path d="M18.9923 7.2487L21.5574 11.4317C21.8468 11.9036 22 12.4464 22 13L22 17C22 18.6569 20.6569 20 19 20L5 20C3.3431 20 2 18.6569 2 17L2 13C2 12.4464 2.1532 11.9036 2.4426 11.4317L5.0077 7.2487M2 13L8 13L10 16L14 16L16 13L22 13M12 11V4M9 7L12 4L15 7"/></symbol>
+  <symbol id="inbox-arrow-down" viewBox="0 0 24 24"><path d="M18.8952 7.0905L21.5574 11.4317C21.8468 11.9036 22 12.4464 22 13L22 17C22 18.6569 20.6569 20 19 20L5 20C3.3431 20 2 18.6569 2 17L2 13C2 12.4464 2.1532 11.9036 2.4426 11.4317L5.1048 7.0905M2 13L8 13L10 16L14 16L16 13L22 13M12 4V11M9 8L12 11L15 8"/></symbol>
+</svg>
+
+<main class="bento">
+  <div class="col">
+    <section class="tile hero">
+      <img class="wordmark light" src="../../../app/vectors/brand/wordmark.svg" alt="kronoer">
+      <img class="wordmark dark" src="../../../app/vectors/brand/wordmark_dark.svg" alt="kronoer">
+      <h1>A private place to write things down and keep what you find.</h1>
+      <p class="facts">For Android · Open source under AGPL-3.0</p>
+      <img class="illo light" src="../../../app/vectors/illustrations/tree_ring_book.svg" alt="">
+      <img class="illo dark" src="../../../app/vectors/illustrations/tree_ring_book_dark.svg" alt="">
+    </section>
+
+    <div class="row">
+      <section class="tile timeline">
+        <div class="screen">
+          <div class="crumbs">
+            <a>All years</a><svg class="i"><use href="#chevron-right"/></svg>
+            <a>2026</a><svg class="i"><use href="#chevron-right"/></svg>
+            <span>November</span>
+          </div>
+          <div class="strip">
+            <div class="day">Mon<b>23</b></div>
+            <div class="day">Tue<b>24</b></div>
+            <div class="day dot">Wed<b>25</b></div>
+            <div class="day">Thu<b>26</b></div>
+            <div class="day dot">Fri<b>27</b></div>
+            <div class="day">Sat<b>28</b></div>
+            <div class="day on dot">Sun<b>29</b></div>
+          </div>
+          <div class="tl-entry"><span class="time">08:40</span><span class="book">Trips</span></div>
+          <p class="tl-text">Rain in Ubud, then sun by ten.</p>
+        </div>
+        <h2>Every Book, day by day</h2>
+        <p class="body">Entries live in Books. The Timeline shows them all, under their day.</p>
+      </section>
+
+      <section class="tile search">
+        <div class="field">
+          <svg class="i"><use href="#search"/></svg>
+          <span class="q">rain<span class="caret"></span></span>
+          <svg class="i"><use href="#x"/></svg>
+        </div>
+        <p class="found">3 Entries in 2 Books</p>
+        <div class="chips">
+          <span class="chip"><svg class="i star"><use href="#star"/></svg>Starred</span>
+          <span class="chip"><svg class="i"><use href="#bin-clock"/></svg>Trash</span>
+        </div>
+        <h2>Find it again</h2>
+        <p class="body">Search every Book or one. Star what matters, and get deleted Entries back from the Trash.</p>
+      </section>
+    </div>
+  </div>
+
+  <section class="tile save">
+    <h2>Save what you find in other apps</h2>
+    <p class="body">Share a link, text, or photos to Kronoer and pick a Book. The first link in an Entry gets a card with the page's title, site, and picture.</p>
+    <div class="stage">
+      <div class="screen saveto">
+        <div class="bar"><svg class="i"><use href="#arrow-left"/></svg><span class="title">Save to</span></div>
+        <div class="choice"><span class="cover new"><svg class="i"><use href="#plus"/></svg></span><span class="name">New Book</span></div>
+        <div class="choice pressed"><span class="cover" style="background:#4D86AB"></span><span class="name">Reading list</span></div>
+        <div class="choice"><span class="cover" style="background:#D6AF78"></span><span class="name">Trips</span></div>
+      </div>
+      <div class="screen editor">
+        <div class="bar">
+          <svg class="i"><use href="#arrow-left"/></svg>
+          <span class="title">Reading list</span>
+          <span class="done">Done</span>
+        </div>
+        <span class="datechip"><svg class="i"><use href="#calendar"/></svg>Sunday, 29 Nov 2026 · 09:12</span>
+        <p class="entrytext">Bali - Wikipedia<br><span class="url">https://en.wikipedia.org/wiki/Bali</span></p>
+        <div class="linkcard">
+          <div class="pic">
+            <svg viewBox="0 0 72 72" width="72" height="72">
+              <rect width="72" height="72" fill="#A9CBE8"/>
+              <circle cx="52" cy="22" r="8" fill="#F4D58A"/>
+              <path d="M0 44 L18 30 L30 38 L44 26 L72 46 V72 H0Z" fill="#6E9A6A"/>
+              <path d="M0 54 Q18 50 36 54 T72 53 V72 H0Z" fill="#3F7FB0"/>
+            </svg>
+          </div>
+          <div>
+            <div class="t">Bali - Wikipedia</div>
+            <div class="s">en.wikipedia.org</div>
+          </div>
+          <span class="x"><svg class="i"><use href="#x"/></svg></span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="row" style="margin-top:16px">
+  <section class="tile write">
+    <div class="screen">
+      <p class="text">Rain in <span class="mk">_</span><i>Ubud</i><span class="mk">_</span>, then <span class="mk">*</span><b>sun by ten</b><span class="mk">*</span>.</p>
+      <div class="tools">
+        <span class="addphoto"><svg class="i"><use href="#image"/></svg>Add a photo</span>
+        <span class="count">1/20</span>
+        <span class="saved"><svg class="i"><use href="#check"/></svg>Saved</span>
+      </div>
+    </div>
+    <h2>Styles show as you type</h2>
+    <p class="body">Up to 20 photos in an Entry, with their location removed. Everything is saved as you type.</p>
+  </section>
+
+  <section class="tile small">
+    <div class="badge"><svg class="i"><use href="#key-round"/></svg></div>
+    <h2>Encrypted on your phone</h2>
+    <p class="body">Every Entry is encrypted before it is stored, with keys kept in the phone's secure hardware.</p>
+  </section>
+
+  <section class="tile small">
+    <div class="badges">
+      <div class="badge"><svg class="i"><use href="#fingerprint"/></svg></div>
+      <div class="badge"><svg class="i"><use href="#book-lock"/></svg></div>
+    </div>
+    <h2>App lock &amp; Locked Books</h2>
+    <p class="body">Open Kronoer with your phone's own lock. Locked Books stay hidden until you pull the Book list down.</p>
+  </section>
+
+  <section class="tile small">
+    <div class="badges">
+      <div class="badge"><svg class="i"><use href="#inbox-arrow-up"/></svg></div>
+      <div class="badge"><svg class="i"><use href="#inbox-arrow-down"/></svg></div>
+    </div>
+    <h2>Export &amp; Import</h2>
+    <p class="body">Save everything you wrote as an archive, and bring it back with Import.</p>
+  </section>
+</div>
+
+<script>
+  if (new URLSearchParams(location.search).get('theme') === 'dark') {
+    document.documentElement.dataset.theme = 'dark';
+  }
+</script>
+</body>
+</html>

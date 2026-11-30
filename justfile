@@ -52,6 +52,10 @@ icons:
     fvm dart run tool/keyline_icons.dart
     fvm dart run tool/compile_vectors.dart
 
+# Render the README's bento grid from .github/assets/bento/bento.html (Windows, with Edge or Chrome)
+bento:
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .github/assets/bento/render.ps1
+
 # Format Rust and Dart
 [working-directory('app')]
 fmt:
